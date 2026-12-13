@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Notas CAPSyN</title>
 <meta name="description" content="Redacta tus notas de supervisión con ayuda de IA, revísalas y expórtalas a Word.">
-<meta name="theme-color" content="#1B6A6F">
+<meta name="theme-color" content="#E8EEF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070E14" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -14,38 +15,48 @@
 <meta name="apple-mobile-web-app-title" content="Notas CAPSyN">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Concepto: riel lateral con tres destinos; el editor pone los apuntes junto a la hoja del formato, que se llena a la vista. */
 :root{
-  --bg:#F2F6F6; --surface:#FFFFFF; --surface-2:#E8F0F0; --line:#D2DDDD;
-  --ink:#12262B; --ink-2:#4F6569; --accent:#1B6A6F; --accent-ink:#FFFFFF; --accent-soft:#D8ECEC;
+  --bg:#E8EEF4; --surface:rgba(255,255,255,.62); --surface-2:rgba(110,130,150,.14); --line:rgba(30,50,70,.11);
+  --ink:#0E1B24; --ink-2:#516570; --accent:#0F7C86; --accent-ink:#FFFFFF; --accent-soft:rgba(15,124,134,.13);
   --warn:#8A5300; --warn-soft:#FFEFCC; --ok:#22693F; --ok-soft:#DAF0E2; --danger:#A33A2F;
   --mark:#FFE49A; --mark-ink:#3A2A00;
   --paper:#FFFFFF; --paper-ink:#1A1F21; --paper-line:#8FA0A2; --paper-head:#E8EFEF;
-  --shadow:0 1px 2px rgba(18,38,43,.06),0 10px 28px rgba(18,38,43,.07);
-  --font-ui:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
-  --font-display:'Newsreader',Georgia,'Times New Roman',serif;
+  --glass:rgba(255,255,255,.55); --glass-hi:rgba(255,255,255,.80); --glass-edge:rgba(255,255,255,.80); --field:rgba(255,255,255,.75);
+  --thumb:#FFFFFF; --hi:rgba(255,255,255,.75); --solid:#F7FAFC;
+  --glass-shadow:0 12px 40px rgba(28,52,80,.12),0 1px 2px rgba(28,52,80,.06);
+  --shadow:0 2px 6px rgba(28,52,80,.08),0 18px 44px rgba(28,52,80,.14);
+  --blob-1:rgba(64,170,214,.38); --blob-2:rgba(150,130,255,.30); --blob-3:rgba(60,205,170,.30);
+  --font-ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0C1618; --surface:#132225; --surface-2:#1A2D31; --line:#294146;
-    --ink:#E4EFEF; --ink-2:#9CB3B7; --accent:#5DBFC3; --accent-ink:#062A2C; --accent-soft:#17393C;
+    --bg:#070E14; --surface:rgba(255,255,255,.07); --surface-2:rgba(255,255,255,.07); --line:rgba(255,255,255,.12);
+    --ink:#E9F1F5; --ink-2:#9DB0BB; --accent:#4FC3CC; --accent-ink:#04252A; --accent-soft:rgba(79,195,204,.18);
     --warn:#F0B35C; --warn-soft:#3A2D12; --ok:#6FCB94; --ok-soft:#153A27; --danger:#EF8A7E;
     --mark:#6B5514; --mark-ink:#FFF1C9;
-    --paper:#FFFFFF; --paper-ink:#1A1F21; --paper-line:#8FA0A2; --paper-head:#E8EFEF;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+    --glass:rgba(26,38,50,.55); --glass-hi:rgba(48,64,80,.62); --glass-edge:rgba(255,255,255,.14); --field:rgba(255,255,255,.08);
+    --thumb:rgba(255,255,255,.20); --hi:rgba(255,255,255,.10); --solid:#13202B;
+    --glass-shadow:0 14px 44px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.4);
+    --shadow:0 2px 6px rgba(0,0,0,.35),0 22px 54px rgba(0,0,0,.5);
+    --blob-1:rgba(30,120,170,.38); --blob-2:rgba(100,80,200,.30); --blob-3:rgba(30,150,130,.28);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0C1618; --surface:#132225; --surface-2:#1A2D31; --line:#294146;
-  --ink:#E4EFEF; --ink-2:#9CB3B7; --accent:#5DBFC3; --accent-ink:#062A2C; --accent-soft:#17393C;
+  --bg:#070E14; --surface:rgba(255,255,255,.07); --surface-2:rgba(255,255,255,.07); --line:rgba(255,255,255,.12);
+  --ink:#E9F1F5; --ink-2:#9DB0BB; --accent:#4FC3CC; --accent-ink:#04252A; --accent-soft:rgba(79,195,204,.18);
   --warn:#F0B35C; --warn-soft:#3A2D12; --ok:#6FCB94; --ok-soft:#153A27; --danger:#EF8A7E;
   --mark:#6B5514; --mark-ink:#FFF1C9;
-  --paper:#FFFFFF; --paper-ink:#1A1F21; --paper-line:#8FA0A2; --paper-head:#E8EFEF;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+  --glass:rgba(26,38,50,.55); --glass-hi:rgba(48,64,80,.62); --glass-edge:rgba(255,255,255,.14); --field:rgba(255,255,255,.08);
+  --thumb:rgba(255,255,255,.20); --hi:rgba(255,255,255,.10); --solid:#13202B;
+  --glass-shadow:0 14px 44px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.4);
+  --shadow:0 2px 6px rgba(0,0,0,.35),0 22px 54px rgba(0,0,0,.5);
+  --blob-1:rgba(30,120,170,.38); --blob-2:rgba(100,80,200,.30); --blob-3:rgba(30,150,130,.28);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -264,6 +275,80 @@ details.obs .grid{padding-bottom:14px}
   .sheet{box-shadow:none;padding:0}
   .sheet mark{background:#ffe49a;color:#000}
 }
+
+/* ===== Apariencia de vidrio (iOS / macOS) ===== */
+body{background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax 46vmax at 6% -8%,var(--blob-1),transparent 62%),radial-gradient(52vmax 44vmax at 100% 4%,var(--blob-2),transparent 60%),radial-gradient(58vmax 48vmax at 62% 108%,var(--blob-3),transparent 62%)}
+.card,.rail,.banner,.group,.sheet-bar{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--hi);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.card{border-radius:26px}
+.rail{margin-block:16px;top:16px;height:calc(100vh - 32px);padding:22px 16px;border-radius:28px}
+.brand svg{filter:drop-shadow(0 6px 12px rgba(15,124,134,.35))}
+.brand b{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:-.02em}
+.nav a{border-radius:14px}
+.nav a[aria-current="page"]{background:var(--glass-hi);color:var(--accent);box-shadow:0 1px 4px rgba(20,40,60,.10),inset 0 1px 0 var(--hi)}
+.page-title,.ed-title h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.03em}
+.page-title{font-size:clamp(30px,4.4vw,40px)}
+.eyebrow{letter-spacing:.06em}
+.lede{font-size:15.5px}
+
+/* botones */
+.btn{border-radius:14px;background:var(--glass-hi);border:1px solid var(--glass-edge);box-shadow:0 1px 3px rgba(20,40,60,.10),inset 0 1px 0 var(--hi);font-weight:600}
+.btn.primary{background:var(--accent);background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 60%);border-color:transparent;color:var(--accent-ink);box-shadow:0 8px 20px rgba(15,124,134,.32),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.warn{box-shadow:none}
+
+/* campos */
+input[type=text],input[type=date],input[type=number],input[type=password],input[type=search],select,textarea{background:var(--field);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 2px rgba(20,40,60,.06)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.search input{border-radius:99px;padding-inline:16px}
+details.obs{border-radius:16px;background:var(--surface-2)}
+.when{border-radius:20px;background:var(--surface-2);border-color:var(--line)}
+.note{border-radius:14px}
+.alert{border-radius:14px}
+.pendbar{border-radius:14px}
+
+/* controles segmentados y chips */
+.seg{background:var(--surface-2);border-radius:14px;padding:3px}
+.seg button{border-radius:11px}
+.seg button[aria-pressed="true"]{background:var(--thumb);color:var(--ink);box-shadow:0 2px 6px rgba(20,40,60,.16),0 0 0 .5px rgba(20,40,60,.08)}
+.seg button[data-estado="lista"][aria-pressed="true"]{color:var(--ok)}
+.chip{background:var(--glass-hi);border-color:var(--glass-edge)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dchip{background:var(--glass-hi);border-color:var(--glass-edge)}
+.dchip.sug{border-color:var(--accent)}
+.radio{border-radius:18px;background:var(--glass-hi);border-color:var(--glass-edge)}
+
+/* lista como bloques agrupados */
+.group{margin-top:22px;padding:16px 10px 6px;border-radius:26px}
+.group-head{padding:0 10px 10px;border-bottom:0}
+.group-head h2{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-.02em}
+.row{border-radius:16px;padding:12px 10px}
+.row:hover{background:var(--surface-2)}
+.row:last-child{border-bottom:0}
+.row-s{background:var(--accent-soft);border-radius:12px}
+.empty{border-radius:24px;background:var(--glass)}
+
+/* hoja y barra de la hoja */
+.sheet-bar{padding:10px 12px;border-radius:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(20,40,60,.10),inset 0 1px 0 var(--hi)}
+.sheet{border-radius:14px}
+.toast{background:rgba(18,28,36,.80);color:#F3F8FA;border:1px solid rgba(255,255,255,.16);border-radius:20px;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+
+/* barra inferior flotante en celular */
+@media (max-width:860px){
+  .tabbar{left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:8px 10px;border:1px solid var(--glass-edge);border-radius:30px;background:var(--glass);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--hi);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
+  .tabbar a[aria-current="page"]{background:var(--accent-soft)}
+  .tabbar .plus span{box-shadow:0 6px 16px rgba(15,124,134,.35)}
+  .toast{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+  main{padding-bottom:132px}
+  .card,.group{border-radius:24px}
+}
+
+/* sin soporte de desenfoque: fondos sólidos */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.rail,.banner,.group,.sheet-bar,.tabbar,.empty{background:var(--solid)}
+}
+@media print{body::before{display:none}}
 </style>
 </head>
 <body>
