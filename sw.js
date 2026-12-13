@@ -1,6 +1,6 @@
 // Service worker: deja la app disponible sin conexión.
 // Cambia el número de versión cada vez que actualices index.html.
-const VERSION = 'notas-capsyn-v5';
+const VERSION = 'notas-capsyn-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

@@ -334,6 +334,8 @@ details.obs{border-radius:16px;background:var(--surface-2)}
 .sheet{border-radius:14px}
 .toast{background:rgba(18,28,36,.80);color:#F3F8FA;border:1px solid rgba(255,255,255,.16);border-radius:20px;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
 
+.tools2{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
 /* barra inferior flotante en celular */
 @media (max-width:860px){
   .tabbar{left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:8px 10px;border:1px solid var(--glass-edge);border-radius:30px;background:var(--glass);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--hi);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
@@ -411,13 +413,13 @@ let settings = Object.assign({}, DEFAULTS, store.get('capsyn.settings', {}));
 if (settings.geminiModel === 'gemini-2.5-flash') settings.geminiModel = DEFAULTS.geminiModel;
 let notes = store.get('capsyn.notes', null);
 let cur = null;
-const ui = {q: '', filter: 'todas', pane: 'form', armedGen: false, armedExport: false, busy: false, error: '', armedWipe: false, armedDel: false, newPac: false, cs: []};
+const ui = {q: '', filter: 'todas', pane: 'form', armedGen: false, armedExport: false, busy: false, error: '', armedWipe: false, armedDel: false, newPac: false, cs: [], cand: [], skipNames: false, armedClear: false};
 let saveTimer = null;
 
 const emptySecs = () => ({descripcion: '', narracion: '', dudas: '', reE: '', reC: '', reF: ''});
 const blankNote = () => ({
   id: uid(), ejemplo: false, paciente: '', genero: 'F', expediente: '', fechaInicio: '', sesion: 1, fecha: lastSaturday(),
-  narrativa: '', frases: '', obs: {puntual: true, acompanantes: '', apariencia: '', animo: ''}, ocultar: '',
+  narrativa: '', frases: '', obs: {puntual: false, acompanantes: '', apariencia: '', animo: ''}, ocultar: '',
   estado: 'borrador', secciones: emptySecs(), generado: false, actualizado: Date.now()
 });
 
@@ -429,8 +431,7 @@ function sampleNotes() {
   return [
     mk({...A, sesion: 9, fecha: '2026-12-05', estado: 'borrador', generado: true,
       obs: {puntual: true, acompanantes: 'su madre y su hijo', apariencia: 'adecuada, aseada y arreglada', animo: 'eutímico'},
-      narrativa: 'Mujer de 41 años llegó puntual a su novena sesión con su mamá y su hijo. Se presentó aseada y arreglada.\n\nEmpezó contando que la mamá del compañero de Mateo le llamó por teléfono por lo que pasó entre los niños. Le propuso juntarlos para que hablen, porque su hijo se la pasa llorando por la amistad con Mateo, y la invitó a un concierto. Ella dijo que primero tenía que hablar con su hijo. No sabía qué hacer porque no quiere que Mateo vuelva a sufrir; lo vio triste durante la pelea y su prioridad es él.\n\nLe recomendé hablar primero con Mateo, saber cómo está, qué necesita y qué quiere, validar sus emociones y conversar sobre la amistad sin estigmatizar lo que pasó.\n\nDespués comentó que Mateo le dijo que en la escuela los compañeros le dicen «huevos» a los testículos y eso le molestó porque no supo cómo actuar. La validé y le sugerí hablar de sexualidad con naturalidad, nombrando las partes del cuerpo sin tabú. Ella dijo que si no se lo enseña bien lo va a aprender mal en la escuela.\n\nCerré diciendo que el trabajo con límites es fundamental en todas las áreas de su vida.',
-      frases: 'Usuaria: Mi prioridad es mi hijo.\nPsicólogo (a): Es válido sentir desconcierto o molestia ante este tipo de comentarios.\nUsuaria: Si no se lo enseño yo, lo va a aprender mal en la escuela.\nPsicólogo (a): El trabajo con límites es fundamental para todas las situaciones de tu vida cotidiana.',
+      narrativa: 'Mujer de 41 años llegó puntual a su novena sesión con su mamá y su hijo. Se presentó aseada y arreglada.\n\nEmpezó contando que la mamá del compañero de Mateo le llamó por teléfono por lo que pasó entre los niños. Le propuso juntarlos para que hablen, porque su hijo se la pasa llorando por la amistad con Mateo, y la invitó a un concierto. Ella dijo que primero tenía que hablar con su hijo. No sabía qué hacer porque no quiere que Mateo vuelva a sufrir; lo vio triste durante la pelea. Dijo: «Mi prioridad es mi hijo».\n\nLe recomendé hablar primero con Mateo, saber cómo está, qué necesita y qué quiere, validar sus emociones y conversar sobre la amistad sin estigmatizar lo que pasó.\n\nDespués comentó que Mateo le dijo que en la escuela los compañeros le dicen «huevos» a los testículos y eso le molestó porque no supo cómo actuar. La validé y le sugerí hablar de sexualidad con naturalidad, nombrando las partes del cuerpo sin tabú. Ella dijo: «Si no se lo enseño yo, lo va a aprender mal en la escuela».\n\nCerré diciendo: «El trabajo con límites es fundamental para todas las situaciones de tu vida cotidiana».',
       secciones: {descripcion: '', narracion: '', dudas: '', reE: '', reC: '', reF: ''},
       demo: {
         descripcion: 'Se trata de una femenina de 41 años que acudió puntualmente a su novena consulta individual, acompañada por su madre y su hijo. Se presentó con apariencia física adecuada, aseada y arreglada. Durante la sesión se mostró participativa y receptiva al diálogo reflexivo. Su estado de ánimo fue predominantemente eutímico, con preocupación inicial por la situación escolar de su hijo y disposición abierta conforme avanzó la sesión [confirmar].',
@@ -452,8 +453,8 @@ function sampleNotes() {
         'Postura empática y alentadora.', 'Observación atenta de la dinámica de rutinas.', 'Contacto visual respetuoso y tono cálido.')}),
     mk({...B, sesion: 5, fecha: '2026-12-05', estado: 'borrador', generado: false,
       obs: {puntual: false, acompanantes: '', apariencia: 'adecuada', animo: 'ansioso'},
-      narrativa: 'Llegó 10 minutos tarde. Habló de la presión en su trabajo por el cierre de año y de que no logra desconectarse en las noches. Practicamos respiración diafragmática y quedó de usarla dos veces al día. Se mostró cansado pero dispuesto.',
-      frases: 'Usuario: Ya no sé cómo apagar la cabeza en la noche.'}),
+      narrativa: 'Llegó 10 minutos tarde. Habló de la presión en su trabajo por el cierre de año y de que no logra desconectarse en las noches. Practicamos respiración diafragmática y quedó de usarla dos veces al día. Se mostró cansado pero dispuesto. Dijo: «Ya no sé cómo apagar la cabeza en la noche».',
+      }),
     mk({...B, sesion: 4, fecha: '2026-11-28', estado: 'lista', generado: true, narrativa: 'Identificación de pensamientos automáticos en el trabajo.',
       secciones: brief('Se trata de un masculino que acudió puntualmente a su cuarta consulta. Se presentó con apariencia adecuada y estado de ánimo ansioso.',
         'La sesión inició explorando situaciones laborales que detonan ansiedad.\n\nPsicólogo (a): ¿Qué pensaste en ese momento?\nUsuario: Que iba a salir mal y que todos lo notarían.',
@@ -546,17 +547,34 @@ function sheetHTML(n) {
 }
 
 /* ---------- IA ---------- */
-const SYSTEM_PROMPT = `Eres un asistente de redacción para un psicólogo clínico en formación en México. Conviertes sus apuntes informales de una sesión en las secciones de la nota de supervisión del Centro de Atención Psicológica y Nutricia (CAPSyN).
+const SYSTEM_PROMPT = `Eres un asistente de redacción para un psicólogo clínico en formación en México. Recibes sus apuntes informales de una sesión y COMPLETAS TODAS las secciones de la nota de supervisión del Centro de Atención Psicológica y Nutricia (CAPSyN). Entregas el texto completo y listo para revisar. No dejes secciones vacías ni pidas más datos.
 
-Reglas:
-1. Escribe en español de México, en tercera persona, con tono clínico, claro y respetuoso. No hagas diagnósticos.
-2. No inventes hechos, nombres, cifras ni observaciones clínicas. Usa solo lo que aparece en los apuntes y en las observaciones confirmadas. Las observaciones confirmadas puedes redactarlas con seguridad.
-3. En la narración alterna turnos con las etiquetas "Psicólogo (a):" y "Usuaria:" (o "Usuario:" si el género indicado es masculino). Si una frase aparece en las frases textuales, cópiala sin cambios. Todo turno que reconstruyas a partir de los apuntes debe terminar con " [parafraseado]". Nunca presentes como literal algo que no lo es.
-4. Cuando propongas algo que el psicólogo no dijo (estado de ánimo, actitud, cierre, dudas o reacciones), termina esa frase con " [confirmar]".
-5. "dudas": de 2 a 4 viñetas de seguimiento clínico basadas en lo hablado. Cada una empieza con "• " y con un verbo en infinitivo, separadas por saltos de línea.
-6. Reacciones del psicólogo: redacta una breve para cada campo (emocional, cognitiva, física). Si no hay datos, propón una redacción prudente y márcala con [confirmar].
-7. Los textos entre corchetes como [PERSONA_1] son nombres protegidos. Consérvalos exactamente como están.
-8. Responde SOLO con un objeto JSON válido, sin texto adicional ni bloques de código, con estas claves de tipo string: descripcion, narracion, dudas, reaccion_emocional, reaccion_cognitiva, reaccion_fisica.`;
+Reglas generales:
+1. Español de México, tercera persona, tono clínico, claro y respetuoso. No hagas diagnósticos.
+2. Usa el número de sesión y el género indicados en el encabezado que te doy. Ignora cualquier otro número de sesión o fecha que aparezca en los apuntes. Frases como "vamos a redactar las notas de la sesión..." son instrucciones: no las copies.
+3. Toma de los apuntes todo lo que aparezca: edad, puntualidad, acompañantes, apariencia, ánimo, temas, decisiones e intervenciones. No inventes hechos nuevos (diagnósticos, eventos, personas, cifras). Si no hay edad, no la menciones.
+4. Si los apuntes dicen "agrega esto", "completa", "redacta tú", "aquí pon..." o algo parecido, redacta tú esa parte con una intervención clínica prudente y coherente con el tema (validación, psicoeducación, delimitación de responsabilidades, límites, autonomía, etc.).
+5. Marcas para que el psicólogo revise:
+   - Pon " [parafraseado]" al final de cada turno de diálogo que reconstruyas a partir de lo que cuentan los apuntes.
+   - Pon " [confirmar]" al final de lo que tú propones y los apuntes no dicen: intervenciones que te pidió agregar, estado de ánimo o actitud inferidos, y reacciones del psicólogo si no vienen. Máximo una marca por oración o turno.
+   - El texto entre comillas « » o " " en los apuntes es literal: cópialo sin cambios y sin marca.
+6. Secciones (todas obligatorias):
+   - descripcion: un párrafo. Forma: "Se trata de un(a) femenina/masculino de N años de edad que acudió puntualmente a su [ordinal] consulta individual, acompañad@ por ... Se presentó con apariencia física ... Durante el desarrollo de la sesión se mostró ... Su estado de ánimo ...". Usa "puntualmente" solo si los apuntes lo dicen.
+   - narracion: empieza con una oración que resume cómo inició la sesión. Después, turnos alternados, uno por línea, con las etiquetas exactas "Psicólogo (a):" y "Usuaria:" (o "Usuario:" si el género es masculino). Entre bloques de temas escribe una línea puente en pasado impersonal ("Ante este relato, se brindó retroalimentación clínica enfocada en ...:", "Posteriormente, se abordó ...:", "Para cerrar la sesión, ...:") y deja una línea en blanco antes y después. Abre con un saludo breve del psicólogo y cierra con el aprendizaje central y, si cabe, una frase de agradecimiento de la persona.
+   - dudas: tres viñetas que empiezan con "• " y un verbo en infinitivo (Evaluar, Dar seguimiento, Supervisar), una por línea, sobre lo que conviene observar en las siguientes sesiones.
+   - reaccion_emocional, reaccion_cognitiva, reaccion_fisica: una o dos oraciones cada una. Estilo: "Postura empática, receptiva y de validación ante ...", "Escucha activa y análisis clínico orientado a ...", "Lenguaje corporal abierto y atento, contacto visual respetuoso y tono de voz pausado y cálido ...". Si los apuntes no las dicen, redáctalas con prudencia y termínalas con [confirmar].
+7. Los textos entre corchetes como [PERSONA_1] son nombres protegidos. Consérvalos exactamente.
+8. Responde SOLO con un objeto JSON válido, sin texto adicional ni bloques de código, con estas claves de tipo string: descripcion, narracion, dudas, reaccion_emocional, reaccion_cognitiva, reaccion_fisica. Usa \\n para los saltos de línea.
+
+Ejemplo de estilo para "narracion" (contenido inventado):
+La sesión inició explorando cómo transcurrió la semana del usuario en su trabajo.
+
+Psicólogo (a): Hola, buenas tardes. Cuéntame cómo estuviste esta semana. [parafraseado]
+Usuario: Fue pesada; me cuesta desconectarme cuando salgo. [parafraseado]
+
+Ante este relato, se brindó retroalimentación clínica enfocada en los tiempos de descanso:
+
+Psicólogo (a): Es comprensible ese cansancio; definir un horario para desconectarte te ayuda a recuperar energía. [confirmar]`;
 
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function fuzzy(name) {
@@ -575,18 +593,16 @@ function makeAliaser(names) {
     show(s) { let o = String(s || ''); map.forEach(m => { o = o.split(m.t).join(m.n); }); return o; }
   };
 }
+const ORD = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima', 'undécima', 'duodécima', 'decimotercera', 'decimocuarta', 'decimoquinta', 'decimosexta', 'decimoséptima', 'decimoctava', 'decimonovena', 'vigésima'];
 function buildUserPrompt(n, alias) {
-  const o = n.obs;
+  const o = n.obs, ord = ORD[+n.sesion] || '';
+  const fijos = [o.puntual ? 'acudió puntual' : '', o.acompanantes ? 'acompañantes: ' + alias.hide(o.acompanantes) : '', o.apariencia ? 'apariencia: ' + alias.hide(o.apariencia) : '', o.animo ? 'estado de ánimo: ' + o.animo : ''].filter(Boolean);
   return [
     `Género de la persona atendida: ${n.genero === 'F' ? 'femenino (usuaria)' : 'masculino (usuario)'}`,
-    `Número de sesión: ${n.sesion}`,
-    'Observaciones confirmadas por el psicólogo:',
-    `- Puntualidad: ${o.puntual ? 'acudió puntual' : 'no indicada'}`,
-    `- Acompañantes: ${alias.hide(o.acompanantes) || 'no indicados'}`,
-    `- Apariencia: ${alias.hide(o.apariencia) || 'no indicada'}`,
-    `- Estado de ánimo: ${o.animo || 'no indicado'}`,
-    '', 'Apuntes del psicólogo:', alias.hide(n.narrativa.trim()),
-    '', 'Frases textuales (copiar sin cambios):', alias.hide(n.frases.trim()) || '(ninguna)'
+    `Número de sesión: ${n.sesion}${ord ? ' (' + ord + ' consulta)' : ''}`,
+    ...(fijos.length ? ['Detalles confirmados por el psicólogo (úsalos con seguridad):', ...fijos.map(x => '- ' + x)] : []),
+    '', 'Apuntes del psicólogo (lo que está entre comillas « » o " " es literal; cópialo sin cambios):', alias.hide(n.narrativa.trim()),
+    ...(n.frases.trim() ? ['', 'Frases textuales guardadas (copiar sin cambios):', alias.hide(n.frases.trim())] : [])
   ].join('\n');
 }
 function parseJSON(text) {
@@ -635,7 +651,7 @@ async function geminiWithFallback(user) {
 async function callGemini(user) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent`, {
     method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey},
-    body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM_PROMPT}]}, contents: [{role: 'user', parts: [{text: user}]}], generationConfig: {temperature: 0.4, responseMimeType: 'application/json'}})
+    body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM_PROMPT}]}, contents: [{role: 'user', parts: [{text: user}]}], generationConfig: {temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json'}})
   });
   if (!r.ok) throw await httpErr(r);
   const d = await r.json();
@@ -645,7 +661,7 @@ async function callClaude(user) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {'content-type': 'application/json', 'x-api-key': settings.claudeKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'},
-    body: JSON.stringify({model: settings.claudeModel, max_tokens: 3500, system: SYSTEM_PROMPT, messages: [{role: 'user', content: user}]})
+    body: JSON.stringify({model: settings.claudeModel, max_tokens: 6000, system: SYSTEM_PROMPT, messages: [{role: 'user', content: user}]})
   });
   if (!r.ok) throw await httpErr(r);
   const d = await r.json();
@@ -833,6 +849,38 @@ function refreshCtl() {
     || (name && n.fecha && cs >= 1 ? `<div class="alert ok"><span>Sesión ${cs} del ${h(fechaMini(n.fecha))}: no choca con las demás notas.</span></div>` : '');
 }
 
+/* ---------- autocompletar desde el texto ---------- */
+const MESES = {enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12};
+function readHeader(n) {
+  const t = String(n.narrativa || '').slice(0, 300), out = {};
+  const ms = t.match(/sesi[oó]n(?:\s+(?:n[uú]mero|num\.?|#|no\.?))?\s+(\d{1,3})\b/i);
+  if (ms && +ms[1] >= 1) out.sesion = +ms[1];
+  const md = t.match(new RegExp('(\\d{1,2})\\s+de\\s+(' + Object.keys(MESES).join('|') + ')\\s+(?:de|del)\\s+(\\d{4})', 'i'));
+  if (md) { const d = +md[1], m = MESES[md[2].toLowerCase()], y = +md[3], f = `${y}-${pad(m)}-${pad(d)}`; if (d >= 1 && d <= 31 && !isNaN(new Date(f + 'T12:00:00'))) out.fecha = f; }
+  return out;
+}
+const NO_NOMBRE = new Set(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo', 'dios', 'psicólogo', 'usuaria', 'usuario', 'cuando', 'ahora', 'también']);
+function possibleNames(n) {
+  const t = String(n.narrativa || ''), seen = new Map();
+  const known = String([n.ocultar, n.paciente].filter(Boolean).join(',')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const re = /[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/g; let m;
+  while ((m = re.exec(t))) {
+    const prev = t.slice(0, m.index).replace(/[ \t"«(¿¡]+$/, '').slice(-1);
+    if (!prev || /[.!?:;\n]/.test(prev)) continue;            // inicio de oración
+    const w = m[0], key = w.toLowerCase();
+    if (NO_NOMBRE.has(key)) continue;
+    if (known.includes(key.normalize('NFD').replace(/[̀-ͯ]/g, ''))) continue;
+    seen.set(key, w);
+  }
+  return [...seen.values()];
+}
+function clearMarks() {
+  const S = cur.secciones; let n = 0;
+  Object.keys(S).forEach(k => { S[k] = String(S[k]).replace(/[ \t]*\[(?:parafraseado|confirmar)\]/gi, () => { n++; return ''; }); });
+  touch(cur); $$('.sec-input').forEach(t => { t.value = S[t.dataset.s] || ''; }); sizeAll(); refreshEditor();
+  toast(`Quité ${n} ${n === 1 ? 'marca' : 'marcas'}.`);
+}
+
 /* ---------- vistas ---------- */
 const view = () => $('#view');
 function setNav(r) { $$('[data-nav]').forEach(a => { if (a.dataset.nav === (r === 'editor' ? 'notas' : r)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
@@ -899,19 +947,20 @@ function editorHTML(n) {
     </section>
     <section class="card"><h2><span class="n">2</span>Tus apuntes</h2>
       <div class="field"><div class="act"><label for="f-narrativa" class="lab">Cuenta la sesión como se la contarías a un colega</label>
-        <button class="btn sm dictate" type="button" id="btnDictate" title="Usa el dictado del navegador; en algunos navegadores el audio se procesa en un servicio externo">${ICON.mic}Dictar</button></div>
-        <textarea id="f-narrativa" data-f="narrativa" rows="9" placeholder="Llegó puntual con su mamá. Empezó contando que... Le recomendé que...">${h(n.narrativa)}</textarea></div>
-      <div class="field"><label for="f-frases">Frases textuales que sí recuerdas <small>(opcional, una por línea)</small></label>
-        <textarea id="f-frases" data-f="frases" rows="4" placeholder="Usuaria: Mi prioridad es mi hijo.">${h(n.frases)}</textarea>
-        <span class="help">La IA copia estas frases sin cambios. El resto lo marca como [parafraseado] para que no pase por literal.</span></div>
-      <details class="obs"${(o.acompanantes || o.apariencia || o.animo) ? ' open' : ''}><summary>Lo que observaste en la sesión</summary>
+        <span class="tools2"><button class="btn sm" type="button" id="btnQuote" title="Pon entre comillas lo que el paciente o tú dijeron textualmente">« » Cita textual</button>
+        <button class="btn sm" type="button" id="btnDictate" title="Usa el dictado del navegador; en algunos navegadores el audio se procesa en un servicio externo">${ICON.mic}Dictar</button></span></div>
+        <textarea id="f-narrativa" data-f="narrativa" rows="9" placeholder="Escríbelo como se lo mandas a Gemini: mujer de 38 años, acudió puntual, acompañada de... Empezó hablando de... Le dije... Aquí agrega retroalimentación sobre... Para cerrar... Ella dijo: «Quiero seguir con mi proceso».">${h(n.narrativa)}</textarea>
+        <span class="help">Con esto basta: la IA llena todas las secciones. Puedes escribir «aquí agrega retroalimentación sobre...» y la redacta. Si recuerdas algo exacto, ponlo entre comillas «así» y se copia tal cual.</span></div>
+      ${n.frases.trim() ? `<div class="field"><label for="f-frases">Frases textuales guardadas antes <small>(una por línea)</small></label>
+        <textarea id="f-frases" data-f="frases" rows="3">${h(n.frases)}</textarea></div>` : ''}
+      <details class="obs"${(o.acompanantes || o.apariencia || o.animo) ? ' open' : ''}><summary>Detalles opcionales (si ya los escribiste arriba, no hace falta)</summary>
         <div class="grid">
           <label class="check"><input type="checkbox" id="o-puntual" data-o="puntual"${o.puntual ? ' checked' : ''}>Acudió puntual</label>
           <div class="field"><label for="o-acompanantes">Acompañada de</label><input type="text" id="o-acompanantes" data-o="acompanantes" value="${h(o.acompanantes)}" placeholder="su madre y su hijo"></div>
           <div class="field"><label for="o-apariencia">Apariencia</label><input type="text" id="o-apariencia" data-o="apariencia" value="${h(o.apariencia)}" placeholder="adecuada, aseada y arreglada"></div>
           <div class="field"><label for="o-animo">Estado de ánimo</label><select id="o-animo" data-o="animo">${['', 'eutímico', 'ansioso', 'triste', 'irritable', 'apático', 'eufórico'].map(v => `<option value="${v}"${o.animo === v ? ' selected' : ''}>${v || 'No lo observé'}</option>`).join('')}</select></div>
         </div>
-        <p class="help" style="padding-bottom:14px">Lo que dejes vacío no se inventa.</p></details>
+        <p class="help" style="padding-bottom:14px">Lo que dejes vacío, la IA lo toma de tus apuntes.</p></details>
       <div class="field"><label for="f-ocultar">Nombres que no deben salir de este dispositivo</label>
         <input type="text" id="f-ocultar" data-f="ocultar" value="${h(n.ocultar)}" placeholder="Mariana, Mateo">
         <span class="help">Se cambian por claves antes de enviar a la IA y se restauran al recibir la respuesta. El nombre del formato también se oculta.</span></div>
@@ -950,7 +999,7 @@ function refreshEditor() {
   $('#sheet').innerHTML = sheetHTML(n);
   const p = pend(n), has = Object.values(n.secciones).some(v => v.trim());
   $('#pendbar').innerHTML = !has ? '' : p
-    ? `<div class="pendbar"><span>${p} ${p === 1 ? 'fragmento por confirmar' : 'fragmentos por confirmar'}. Reescribe o borra cada marca al revisarla.</span><button class="btn" type="button" id="btnNext">Revisar siguiente</button></div>`
+    ? `<div class="pendbar"><span>${p} ${p === 1 ? 'fragmento por confirmar' : 'fragmentos por confirmar'}. Reescribe o borra cada marca al revisarla.</span><span class="act"><button class="btn" type="button" id="btnNext">Revisar siguiente</button><button class="btn" type="button" id="btnClear">${ui.armedClear ? 'Confirmar: quitar las ' + p : 'Quitar marcas'}</button></span></div>`
     : `<div class="pendbar ok"><span>No quedan marcas pendientes.</span></div>`;
   $$('[data-estado]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.estado === n.estado)));
   refreshCtl();
@@ -975,7 +1024,7 @@ function renderAjustes() {
       </div>
       <div id="provFields">${provFields()}</div>
       <label class="check"><input type="checkbox" id="s-ocultar"${s.ocultar ? ' checked' : ''}>Ocultar nombres antes de enviar a la IA</label>
-      <div class="note">${ICON.info}<span>Solo se envían tus apuntes, las observaciones y las frases. El expediente, las fechas y tu nombre nunca se envían. Con la capa gratuita de Gemini, Google puede usar lo enviado para mejorar sus productos: no incluyas datos identificables.</span></div>
+      <div class="note">${ICON.info}<span>Solo se envían tus apuntes y las observaciones que marcaste. El expediente, las fechas y tu nombre nunca se envían. Con la capa gratuita de Gemini, Google puede usar lo enviado para mejorar sus productos: no incluyas datos identificables.</span></div>
     </section>
     <section class="card"><h2>Datos del formato</h2>
       <div class="grid">
@@ -1039,6 +1088,18 @@ async function generate() {
   const n = cur, btn = $('#btnGen');
   if (ui.busy) return;
   if (!n.narrativa.trim()) { $('#genMsg').innerHTML = `<div class="note err">${ICON.info}<span>Escribe primero tus apuntes de la sesión.</span></div>`; return; }
+  const hd = readHeader(n), cambios = [];
+  if (hd.sesion && hd.sesion !== +n.sesion) { n.sesion = hd.sesion; cambios.push('sesión ' + hd.sesion); }
+  if (hd.fecha && hd.fecha !== n.fecha) { n.fecha = hd.fecha; cambios.push(fechaMini(hd.fecha)); }
+  if (cambios.length) { touch(n); refreshEditor(); toast('Tomé de tu texto: ' + cambios.join(' · ') + '.'); }
+  if (!['demo', 'local'].includes(settings.provider) && settings.ocultar && !ui.skipNames) {
+    const cand = possibleNames(n), vacio = !String(n.ocultar || '').trim();
+    if (cand.length || vacio) {
+      $('#genMsg').innerHTML = `<div class="note err">${ICON.info}<span>${cand.length ? `Veo posibles nombres en tus apuntes: <b>${h(cand.join(', '))}</b>. ¿Los oculto antes de enviarlos a la IA?` : 'No pusiste nombres para ocultar. Si tus apuntes mencionan al paciente o a su familia, agrégalos antes de enviar.'}</span></div><div class="act" style="margin-top:8px">${cand.length ? '<button class="btn sm primary" type="button" data-hide="1">Ocultarlos y redactar</button>' : ''}<button class="btn sm" type="button" data-hide="0">${cand.length ? 'No son nombres, redactar' : 'No hay nombres, redactar'}</button></div>`;
+      ui.cand = cand; return;
+    }
+  }
+  ui.skipNames = false;
   const hasText = Object.values(n.secciones).some(v => v.trim());
   if (hasText && !ui.armedGen) {
     ui.armedGen = true; btn.classList.add('warn'); btn.querySelector('span').textContent = 'Reemplazar lo escrito';
@@ -1106,6 +1167,11 @@ function dictate() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button, a, [data-open]'); if (!t) return;
   if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.hide !== undefined && cur) {
+    if (t.dataset.hide === '1') { const prev = String(cur.ocultar || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean); cur.ocultar = [...new Set([...prev, ...ui.cand])].join(', '); touch(cur); const i = $('#f-ocultar'); if (i) i.value = cur.ocultar; }
+    else ui.skipNames = true;
+    ui.armedGen = true; return generate();
+  }
   if (t.dataset.model) { settings.geminiModel = t.dataset.model; persistSettings(); const i = $('#s-gmodel'); if (i) i.value = t.dataset.model; $$('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); return toast('Modelo cambiado a ' + t.dataset.model + '.'); }
   if (t.dataset.fix !== undefined && cur) { const c = ui.cs[+t.dataset.fix]; if (c && c.fix) { Object.assign(cur, c.fix.set); touch(cur); refreshEditor(); } return; }
   if (t.dataset.dchip && cur) { cur.fecha = t.dataset.dchip; touch(cur); return refreshEditor(); }
@@ -1121,10 +1187,20 @@ document.addEventListener('click', e => {
     case 'btnGen': return generate();
     case 'btnModels': return findModels();
     case 'btnNext': return nextPending();
+    case 'btnClear':
+      if (!ui.armedClear) { ui.armedClear = true; refreshEditor(); setTimeout(() => { if (ui.armedClear) { ui.armedClear = false; if (cur && $('#pendbar')) refreshEditor(); } }, 4500); return; }
+      ui.armedClear = false; return clearMarks();
     case 'btnCopy': return copyText();
     case 'btnPrint': return IS_PREVIEW ? toast('Imprimir está desactivado en la vista previa. En la app abre el diálogo de impresión.') : window.print();
     case 'btnDocx': return exportDocx();
     case 'btnDictate': return dictate();
+    case 'btnQuote': {
+      const ta = $('#f-narrativa'); if (!ta) return;
+      const a = ta.selectionStart, b = ta.selectionEnd, sel = ta.value.slice(a, b);
+      ta.setRangeText('«' + sel + '»', a, b, 'end');
+      if (!sel) ta.setSelectionRange(a + 1, a + 1);
+      ta.focus(); ta.dispatchEvent(new Event('input', {bubbles: true})); return;
+    }
     case 'btnDel':
       if (!ui.armedDel) { ui.armedDel = true; t.textContent = 'Confirmar: eliminar esta nota'; t.classList.remove('ghost'); t.classList.add('warn'); setTimeout(() => { if (t.isConnected) { ui.armedDel = false; t.textContent = 'Eliminar nota'; t.classList.add('ghost'); t.classList.remove('warn'); } }, 4000); return; }
       notes = notes.filter(n => n !== cur); persist(); cur = null; ui.armedDel = false; return go('notas');
