@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notas CAPSyN</title>
+<meta name="description" content="Redacta tus notas de supervisión con ayuda de IA, revísalas y expórtalas a Word.">
+<meta name="theme-color" content="#1B6A6F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notas CAPSyN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:wght@400;500&display=swap">
+<style>
+/* Concepto: riel lateral con tres destinos; el editor pone los apuntes junto a la hoja del formato, que se llena a la vista. */
+:root{
+  --bg:#F2F6F6; --surface:#FFFFFF; --surface-2:#E8F0F0; --line:#D2DDDD;
+  --ink:#12262B; --ink-2:#4F6569; --accent:#1B6A6F; --accent-ink:#FFFFFF; --accent-soft:#D8ECEC;
+  --warn:#8A5300; --warn-soft:#FFEFCC; --ok:#22693F; --ok-soft:#DAF0E2; --danger:#A33A2F;
+  --mark:#FFE49A; --mark-ink:#3A2A00;
+  --paper:#FFFFFF; --paper-ink:#1A1F21; --paper-line:#8FA0A2; --paper-head:#E8EFEF;
+  --shadow:0 1px 2px rgba(18,38,43,.06),0 10px 28px rgba(18,38,43,.07);
+  --font-ui:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-display:'Newsreader',Georgia,'Times New Roman',serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1618; --surface:#132225; --surface-2:#1A2D31; --line:#294146;
+    --ink:#E4EFEF; --ink-2:#9CB3B7; --accent:#5DBFC3; --accent-ink:#062A2C; --accent-soft:#17393C;
+    --warn:#F0B35C; --warn-soft:#3A2D12; --ok:#6FCB94; --ok-soft:#153A27; --danger:#EF8A7E;
+    --mark:#6B5514; --mark-ink:#FFF1C9;
+    --paper:#FFFFFF; --paper-ink:#1A1F21; --paper-line:#8FA0A2; --paper-head:#E8EFEF;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1618; --surface:#132225; --surface-2:#1A2D31; --line:#294146;
+  --ink:#E4EFEF; --ink-2:#9CB3B7; --accent:#5DBFC3; --accent-ink:#062A2C; --accent-soft:#17393C;
+  --warn:#F0B35C; --warn-soft:#3A2D12; --ok:#6FCB94; --ok-soft:#153A27; --danger:#EF8A7E;
+  --mark:#6B5514; --mark-ink:#FFF1C9;
+  --paper:#FFFFFF; --paper-ink:#1A1F21; --paper-line:#8FA0A2; --paper-head:#E8EFEF;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-ui);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);gap:36px;max-width:1400px;margin:0 auto;min-height:100vh}
+.rail{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;gap:22px;padding:26px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:36px;height:36px;flex:none}
+.brand b{display:block;font-family:var(--font-display);font-weight:500;font-size:21px;line-height:1.1;letter-spacing:-.01em}
+.brand span{display:block;font-size:12px;color:var(--ink-2)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-weight:500}
+.nav a svg{width:18px;height:18px;flex:none}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;font-size:12.5px;color:var(--ink-2)}
+.rail-foot .lock{display:flex;gap:8px;align-items:flex-start}
+.rail-foot .lock svg{width:16px;height:16px;flex:none;margin-top:2px}
+
+main{padding:30px 0 64px;min-width:0}
+.eyebrow{display:block;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.page-title{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+.lede{color:var(--ink-2);max-width:60ch;margin-top:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{border-color:var(--ink-2)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:13.5px}
+.btn.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.borrador{background:var(--warn-soft);color:var(--warn)}
+.pill.lista{background:var(--ok-soft);color:var(--ok)}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--surface-2);color:var(--ink-2)}
+.tag.pend{background:var(--mark);color:var(--mark-ink)}
+
+/* Lista de notas */
+.head-row{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:26px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:500;cursor:pointer;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip i{font-style:normal;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+.search{flex:1 1 220px;max-width:340px;margin-left:auto}
+.search input{width:100%}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:12px 16px;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:14px}
+.group{margin-top:28px}
+.group-head{display:flex;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.group-head h2{font-family:var(--font-display);font-weight:500;font-size:22px;letter-spacing:-.01em}
+.group-head span{font-size:13px;color:var(--ink-2)}
+.row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 8px;background:transparent;border:0;border-bottom:1px solid var(--line);cursor:pointer;border-radius:0}
+.row:hover{background:var(--surface)}
+.row-s{display:grid;place-items:center;height:40px;border-radius:10px;background:var(--surface-2);font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row-main{min-width:0}
+.row-main b{display:block;font-weight:600}
+.row-main span{display:block;color:var(--ink-2);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.empty{margin-top:40px;padding:36px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--ink-2)}
+
+/* Formularios */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.lab{font-size:13px;font-weight:600;color:var(--ink)}
+.help{font-size:12.5px;color:var(--ink-2)}
+input[type=text],input[type=date],input[type=number],input[type=password],input[type=search],select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+textarea{resize:vertical;line-height:1.55;min-height:84px}
+input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.75}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.check{display:flex;gap:10px;align-items:center;min-height:42px;font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* Editor */
+.ed-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.ed-title h1{font-family:var(--font-display);font-weight:400;font-size:clamp(26px,3.6vw,34px);line-height:1.1;letter-spacing:-.015em}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:var(--surface-2);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button[data-estado="lista"][aria-pressed="true"]{color:var(--ok)}
+.view-seg{display:none;margin-top:18px}
+.ed-grid{display:grid;gap:28px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+.ed-form{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card h2{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.card h2 .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12.5px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:var(--ink-2);font-weight:400;margin-left:auto}
+details.obs{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.obs summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14px}
+details.obs .grid{padding-bottom:14px}
+.act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.act .mode{font-size:13px;color:var(--ink-2)}
+.dictate{margin-left:auto}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:11px;background:var(--surface-2);font-size:13.5px;color:var(--ink-2)}
+.note svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--accent)}
+.note.err{background:var(--warn-soft);color:var(--warn)}
+.note.err svg{color:var(--warn)}
+.sec{display:flex;flex-direction:column;gap:6px}
+.sec .lab small{font-weight:400;color:var(--ink-2)}
+.sec textarea{min-height:96px;overflow-y:auto}
+.pendbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;border-radius:11px;background:var(--mark);color:var(--mark-ink);font-size:13.5px;font-weight:500}
+.pendbar.ok{background:var(--ok-soft);color:var(--ok)}
+.pendbar .btn{background:transparent;border-color:currentColor;color:inherit;min-height:32px;padding:3px 12px;font-size:13px}
+
+/* Hoja */
+.sheet-col{min-width:0}
+.sheet-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sheet-bar .grow{flex:1 1 100%}
+.paper-wrap{overflow-x:auto;border-radius:6px}
+.sheet{background:var(--paper);color:var(--paper-ink);box-shadow:var(--shadow);padding:30px 32px 34px;border-radius:6px;font-size:12.5px;line-height:1.5;min-width:0}
+.sheet h2{text-align:center;font-size:15.5px;letter-spacing:.06em;font-weight:700}
+.sheet .centro{text-align:center;margin:2px 0 16px;font-size:12.5px}
+.sheet .campos{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:2px}
+.sheet .campos b{font-weight:700}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th,.sheet td{border:1px solid var(--paper-line);padding:8px 10px;vertical-align:top;text-align:left}
+.sheet th{background:var(--paper-head);font-size:12px}
+.sheet th:first-child,.sheet td:first-child{width:27%}
+.sheet td:first-child b{display:block}
+.sheet td:first-child i{display:block;font-size:11.5px;margin-top:3px;color:#4a5558}
+.sheet td p{margin:0 0 3px;overflow-wrap:anywhere}
+.sheet td .sp{height:7px}
+.sheet td .ph{color:#7a8a8d;font-style:italic}
+.sheet mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 2px}
+.sheet h3{margin:18px 0 8px;font-size:12.5px}
+.sheet .firmas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:34px}
+.sheet .firmas div{border-top:1px solid var(--paper-ink);padding-top:6px;font-size:11.5px;overflow-wrap:anywhere}
+.sheet .firmas b{display:block}
+
+/* Ajustes */
+.settings{display:flex;flex-direction:column;gap:18px;margin-top:26px;max-width:760px}
+.radios{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.radio{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface)}
+.radio input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.radio b{font-size:14.5px}
+.radio span{font-size:12.5px;color:var(--ink-2)}
+.radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.radio:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.hint-list{margin:0;padding-left:18px;color:var(--ink-2);font-size:13.5px;display:grid;gap:4px}
+
+/* Sesión y fecha */
+.when{grid-column:1/-1;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.when-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.dchips{display:flex;gap:6px;flex-wrap:wrap}
+.dchip{min-height:34px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.dchip:hover{border-color:var(--ink-2);color:var(--ink)}
+.dchip.sug{border-color:var(--accent);color:var(--accent)}
+.dchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dchip.used{opacity:.5;text-decoration:line-through;cursor:not-allowed}
+.confs{display:flex;flex-direction:column;gap:8px}
+.confs:empty{display:none}
+.alert{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13.5px;font-weight:500}
+.alert.info{background:var(--surface);color:var(--ink-2);border:1px solid var(--line)}
+.alert.ok{background:var(--ok-soft);color:var(--ok)}
+.alert .btn{background:var(--surface);color:var(--ink)}
+.tag.bad{background:var(--warn-soft);color:var(--danger)}
+.group-head .btn{margin-left:auto;align-self:center}
+
+/* Navegación móvil y avisos */
+.tabbar{display:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,520px);padding:11px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;box-shadow:var(--shadow);z-index:40}
+
+@media (min-width:1120px){
+  .ed-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);align-items:start}
+  .sheet-col{position:sticky;top:20px}
+  .paper-wrap{max-height:calc(100vh - 110px);overflow-y:auto}
+}
+@media (max-width:1119px){
+  .view-seg{display:inline-flex}
+  .ed-grid[data-pane="form"] .sheet-col{display:none}
+  .ed-grid[data-pane="sheet"] .ed-form{display:none}
+}
+@media (max-width:860px){
+  .app{display:block}
+  .rail{display:none}
+  main{padding:20px 0 112px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:4px;justify-content:space-around;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line)}
+  .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:0;background:transparent;color:var(--ink-2);font-size:11.5px;font-weight:600;text-decoration:none;border-radius:10px;cursor:pointer}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar a[aria-current="page"]{color:var(--accent)}
+  .tabbar .plus{color:var(--accent-ink)}
+  .tabbar .plus span{display:grid;place-items:center;width:44px;height:30px;border-radius:12px;background:var(--accent)}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .card{padding:18px 16px}
+  .sheet{padding:22px 16px 26px;font-size:12px}
+  .sheet .firmas{grid-template-columns:1fr;gap:26px}
+  .row{grid-template-columns:46px minmax(0,1fr)}
+  .row-meta{grid-column:2;justify-content:flex-start}
+  .search{max-width:none;margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff;padding:0}
+  .rail,.tabbar,.ed-head,.view-seg,.ed-form,.sheet-bar,.toast{display:none!important}
+  .app,.ed-grid{display:block!important}
+  main{padding:0}
+  .sheet-col{display:block!important;position:static}
+  .paper-wrap{max-height:none!important;overflow:visible}
+  .sheet{box-shadow:none;padding:0}
+  .sheet mark{background:#ffe49a;color:#000}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Navegación">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M10 7.5h8.5l4.5 4.5v12.5H10z" fill="none" stroke="var(--accent-ink)" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 16.5h7M13 20h4.5" stroke="var(--accent-ink)" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div><b>Notas CAPSyN</b><span>Supervisión semanal</span></div>
+    </div>
+    <button class="btn primary" id="btnNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nueva nota</button>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#notas" data-nav="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M10 13h6M10 16.5h4"/></svg>Notas</a>
+      <a href="#ajustes" data-nav="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+    </nav>
+    <div class="rail-foot">
+      <button class="btn sm" id="btnInstall" type="button" hidden>Instalar app</button>
+      <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg><span>Tus notas se guardan solo en este dispositivo.</span></div>
+    </div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<nav class="tabbar" aria-label="Navegación">
+  <a href="#notas" data-nav="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M10 13h6M10 16.5h4"/></svg>Notas</a>
+  <button class="plus" id="btnNewM" type="button" aria-label="Nueva nota"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <a href="#ajustes" data-nav="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const IS_PREVIEW = false;
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
+};
+const pad = n => String(n).padStart(2, '0');
+const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const lastSaturday = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 1) % 7)); return isoDate(d); };
+const fechaLarga = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', {day: '2-digit', month: 'long', year: 'numeric'}) : '—';
+const fechaCorta = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}).replace(/\./g, '') : 'Sin fecha';
+const MARK_RE = /\[(parafraseado|confirmar)\]/gi;
+const LABEL_RE = /^(Psicólogo \(a\)|Psicólogo|Psicóloga|Usuaria|Usuario|Reacciones emocionales|Reacciones cognitivas|Reacciones físicas):\s*/;
+
+/* ---------- estado ---------- */
+const DEFAULTS = {
+  psicologo: '', asesor: 'Mtro. [Nombre del asesor]', coordinador: 'Mtro. [Nombre del coordinador]',
+  centro: 'Centro de Atención Psicológica y Nutricia (CAPSyN)',
+  provider: 'demo', geminiKey: '', claudeKey: '', geminiModel: 'gemini-2.5-flash', claudeModel: 'claude-sonnet-5-5',
+  ocultar: true, theme: 'auto'
+};
+let settings = Object.assign({}, DEFAULTS, store.get('capsyn.settings', {}));
+let notes = store.get('capsyn.notes', null);
+let cur = null;
+const ui = {q: '', filter: 'todas', pane: 'form', armedGen: false, armedExport: false, busy: false, error: '', armedWipe: false, armedDel: false, newPac: false, cs: []};
+let saveTimer = null;
+
+const emptySecs = () => ({descripcion: '', narracion: '', dudas: '', reE: '', reC: '', reF: ''});
+const blankNote = () => ({
+  id: uid(), ejemplo: false, paciente: '', genero: 'F', expediente: '', fechaInicio: '', sesion: 1, fecha: lastSaturday(),
+  narrativa: '', frases: '', obs: {puntual: true, acompanantes: '', apariencia: '', animo: ''}, ocultar: '',
+  estado: 'borrador', secciones: emptySecs(), generado: false, actualizado: Date.now()
+});
+
+function sampleNotes() {
+  const mk = o => Object.assign(blankNote(), {ejemplo: true}, o);
+  const A = {paciente: 'Sra. M. R.', expediente: 'CAP-0147', fechaInicio: '2026-08-08', ocultar: 'Mariana, Mateo'};
+  const B = {paciente: 'Sr. J. L.', expediente: 'CAP-0152', fechaInicio: '2026-09-12', genero: 'M', ocultar: 'Javier'};
+  const brief = (d, n, du, e, c, f) => ({descripcion: d, narracion: n, dudas: du, reE: e, reC: c, reF: f});
+  return [
+    mk({...A, sesion: 9, fecha: '2026-12-05', estado: 'borrador', generado: true,
+      obs: {puntual: true, acompanantes: 'su madre y su hijo', apariencia: 'adecuada, aseada y arreglada', animo: 'eutímico'},
+      narrativa: 'Mujer de 41 años llegó puntual a su novena sesión con su mamá y su hijo. Se presentó aseada y arreglada.\n\nEmpezó contando que la mamá del compañero de Mateo le llamó por teléfono por lo que pasó entre los niños. Le propuso juntarlos para que hablen, porque su hijo se la pasa llorando por la amistad con Mateo, y la invitó a un concierto. Ella dijo que primero tenía que hablar con su hijo. No sabía qué hacer porque no quiere que Mateo vuelva a sufrir; lo vio triste durante la pelea y su prioridad es él.\n\nLe recomendé hablar primero con Mateo, saber cómo está, qué necesita y qué quiere, validar sus emociones y conversar sobre la amistad sin estigmatizar lo que pasó.\n\nDespués comentó que Mateo le dijo que en la escuela los compañeros le dicen «huevos» a los testículos y eso le molestó porque no supo cómo actuar. La validé y le sugerí hablar de sexualidad con naturalidad, nombrando las partes del cuerpo sin tabú. Ella dijo que si no se lo enseña bien lo va a aprender mal en la escuela.\n\nCerré diciendo que el trabajo con límites es fundamental en todas las áreas de su vida.',
+      frases: 'Usuaria: Mi prioridad es mi hijo.\nPsicólogo (a): Es válido sentir desconcierto o molestia ante este tipo de comentarios.\nUsuaria: Si no se lo enseño yo, lo va a aprender mal en la escuela.\nPsicólogo (a): El trabajo con límites es fundamental para todas las situaciones de tu vida cotidiana.',
+      secciones: {descripcion: '', narracion: '', dudas: '', reE: '', reC: '', reF: ''},
+      demo: {
+        descripcion: 'Se trata de una femenina de 41 años que acudió puntualmente a su novena consulta individual, acompañada por su madre y su hijo. Se presentó con apariencia física adecuada, aseada y arreglada. Durante la sesión se mostró participativa y receptiva al diálogo reflexivo. Su estado de ánimo fue predominantemente eutímico, con preocupación inicial por la situación escolar de su hijo y disposición abierta conforme avanzó la sesión [confirmar].',
+        narracion: 'La sesión inició explorando una situación ocurrida durante la semana entre su hijo Mateo y un compañero de la escuela.\n\nPsicólogo (a): Bienvenida. Cuéntame cómo estuvo tu semana y qué pasó con Mateo y su compañero. [parafraseado]\nUsuaria: La mamá del compañero me llamó por teléfono por lo que pasó entre los niños. Me propuso juntarlos para que hablen, porque su hijo se la pasa llorando por la amistad con Mateo, y me invitó a un concierto. Le dije que primero tenía que hablar con mi hijo; no sabía qué hacer porque no quiero que Mateo vuelva a sufrir, lo vi triste durante la pelea. [parafraseado]\nUsuaria: Mi prioridad es mi hijo.\n\nSe brindó orientación enfocada en escuchar primero al menor, validar sus emociones y trabajar el concepto de amistad sin estigmatizar lo sucedido:\n\nPsicólogo (a): Lo más recomendable es que primero hables con Mateo para saber cómo está, qué necesita y qué quiere, validando sus emociones. También conviene conversar sobre la amistad, sin estigmatizar lo ocurrido, para que él pueda definir su postura. [parafraseado]\n\nPosteriormente se abordó la visibilización de la sexualidad a partir de un comentario del menor:\n\nUsuaria: Mateo me contó que en la escuela los compañeros le dicen «huevos» a los testículos. Eso me molestó porque no supe cómo actuar. [parafraseado]\nPsicólogo (a): Es válido sentir desconcierto o molestia ante este tipo de comentarios.\nPsicólogo (a): Te sugiero trabajar la visibilización de la sexualidad con el menor, sin tabú, nombrando las partes del cuerpo con claridad y naturalidad. [parafraseado]\nUsuaria: Si no se lo enseño yo, lo va a aprender mal en la escuela.\n\nPara el cierre de la sesión se consolidó el aprendizaje central del encuentro:\n\nPsicólogo (a): El trabajo con límites es fundamental para todas las situaciones de tu vida cotidiana.',
+        dudas: '• Evaluar cómo Mateo expresa sus necesidades y su postura sobre la amistad con su compañero tras conversar con su madre.\n• Dar seguimiento a la forma en que la usuaria aborda la educación sexual con su hijo, con naturalidad y sin tabúes.\n• Supervisar la generalización del establecimiento de límites en distintas áreas de su vida cotidiana [confirmar].',
+        reE: 'Postura empática y receptiva ante el compromiso de la usuaria con el bienestar de su hijo y su apertura para abordar temas sensibles [confirmar].',
+        reC: 'Observación atenta de la dinámica familiar y escolar descrita; análisis orientado a validar las emociones del menor, construir el concepto de amistad sin estigmatizar y promover la educación sexual preventiva [confirmar].',
+        reF: 'Lenguaje corporal abierto y atento, contacto visual respetuoso y tono de voz pausado y cálido [confirmar].'
+      }}),
+    mk({...A, sesion: 8, fecha: '2026-11-28', estado: 'lista', generado: true, narrativa: 'Revisión del límite de horarios de pantalla en casa.',
+      secciones: brief('Se trata de una femenina de 41 años que acudió puntualmente a su octava consulta, acompañada por su hijo. Se presentó aseada y arreglada, con actitud participativa y estado de ánimo eutímico.',
+        'La sesión inició revisando el acuerdo de la semana anterior sobre los horarios de pantalla.\n\nPsicólogo (a): ¿Cómo te fue con el horario que acordamos?\nUsuaria: Al principio se enojó, pero ya lo respeta casi todos los días.',
+        '• Dar seguimiento a la consistencia del límite de pantallas en casa.\n• Explorar cómo la usuaria regula su propia frustración al sostenerlo.',
+        'Postura receptiva y de acompañamiento ante los avances.', 'Análisis centrado en la consistencia de los límites.', 'Lenguaje corporal abierto y tono pausado.')}),
+    mk({...A, sesion: 7, fecha: '2026-11-21', estado: 'lista', generado: true, narrativa: 'Rutina de sueño del menor.',
+      secciones: brief('Se trata de una femenina de 41 años que acudió puntualmente a su séptima consulta. Se presentó con apariencia adecuada y actitud colaborativa.',
+        'La sesión inició con la rutina de sueño de su hijo.\n\nPsicólogo (a): ¿Cómo te fue con la rutina que acordamos?\nUsuaria: La primera noche me costó trabajo, pero ya se duerme a la hora acordada.',
+        '• Dar seguimiento a la rutina de sueño.\n• Explorar cómo sostiene el límite en casa.',
+        'Postura empática y alentadora.', 'Observación atenta de la dinámica de rutinas.', 'Contacto visual respetuoso y tono cálido.')}),
+    mk({...B, sesion: 5, fecha: '2026-12-05', estado: 'borrador', generado: false,
+      obs: {puntual: false, acompanantes: '', apariencia: 'adecuada', animo: 'ansioso'},
+      narrativa: 'Llegó 10 minutos tarde. Habló de la presión en su trabajo por el cierre de año y de que no logra desconectarse en las noches. Practicamos respiración diafragmática y quedó de usarla dos veces al día. Se mostró cansado pero dispuesto.',
+      frases: 'Usuario: Ya no sé cómo apagar la cabeza en la noche.'}),
+    mk({...B, sesion: 4, fecha: '2026-11-28', estado: 'lista', generado: true, narrativa: 'Identificación de pensamientos automáticos en el trabajo.',
+      secciones: brief('Se trata de un masculino que acudió puntualmente a su cuarta consulta. Se presentó con apariencia adecuada y estado de ánimo ansioso.',
+        'La sesión inició explorando situaciones laborales que detonan ansiedad.\n\nPsicólogo (a): ¿Qué pensaste en ese momento?\nUsuario: Que iba a salir mal y que todos lo notarían.',
+        '• Dar seguimiento al registro de pensamientos automáticos.\n• Evaluar el uso de técnicas de respiración.',
+        'Postura empática y de contención.', 'Análisis orientado a la identificación de pensamientos automáticos.', 'Lenguaje corporal abierto y tono calmado.')})
+  ];
+}
+if (!notes) { notes = sampleNotes(); notes.forEach(n => { if (n.demo) n.secciones = Object.assign(emptySecs(), n.demo); }); persist(); }
+
+function persist() { store.set('capsyn.notes', notes); }
+function isEmptyNote(n) { return !n.ejemplo && !String(n.narrativa || '').trim() && !String(n.frases || '').trim() && !Object.values(n.secciones || {}).some(v => String(v).trim()) && !(n.obs && (n.obs.acompanantes || n.obs.apariencia || n.obs.animo)); }
+notes = notes.filter(n => !isEmptyNote(n));
+function persistSettings() { store.set('capsyn.settings', settings); }
+function touch(n) { n.actualizado = Date.now(); n.ejemplo = false; clearTimeout(saveTimer); saveTimer = setTimeout(persist, 350); }
+function applyTheme() {
+  const r = document.documentElement;
+  if (settings.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', settings.theme);
+}
+const pend = n => (Object.values(n.secciones).join('\n').match(MARK_RE) || []).length;
+const PROVIDERS = {demo: 'Modo demostración', gemini: 'Gemini', claude: 'Claude', local: 'Plantilla sin IA'};
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
+}
+
+/* ---------- iconos ---------- */
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>',
+  word: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19.5h14"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 00-2-2h-7a2 2 0 00-2 2v7a2 2 0 002 2h2"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 01-1.5-1.5v-5A1.5 1.5 0 015 9h14a1.5 1.5 0 011.5 1.5v5A1.5 1.5 0 0119 17h-2M7 14h10v6H7z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>'
+};
+
+/* ---------- redacción: composición de la nota ---------- */
+function composeNote(n) {
+  const S = n.secciones;
+  const join3 = [['Reacciones emocionales', S.reE], ['Reacciones cognitivas', S.reC], ['Reacciones físicas', S.reF]]
+    .map(([k, v]) => `${k}: ${v.trim()}`).join('\n\n');
+  return {
+    titulo: 'NOTAS DE SUPERVISIÓN', centro: settings.centro,
+    campos: [
+      ['Nombre del usuario (a)', n.paciente || '—'], ['Número de expediente', n.expediente || '—'],
+      ['Fecha de inicio', fechaLarga(n.fechaInicio)], ['Psicólogo (a) tratante', settings.psicologo || '—'],
+      ['Número de sesión', String(n.sesion || '—')], ['Fecha de la sesión', fechaLarga(n.fecha)]
+    ],
+    filas: [
+      ['Descripción del usuario (a)', '(apariencia física, actitud y emociones presentes)', S.descripcion],
+      ['Narración de la sesión', '(Debe de incluirse textualmente lo que se dijo en la sesión, tanto el usuario como el psicólogo)', S.narracion],
+      ['Dudas o inquietudes surgidas de la sesión', '', S.dudas],
+      ['Reacciones emocionales, cognitivas y físicas del psicólogo (a)', '', (S.reE || S.reC || S.reF) ? join3 : '']
+    ],
+    firmas: [['Nombre y firma del psicólogo (a) tratante', settings.psicologo || ''], ['Asesor terapéutico', settings.asesor], ['Coordinación de Psicología', settings.coordinador]]
+  };
+}
+function noteToText(n) {
+  const c = composeNote(n);
+  const out = [c.titulo, c.centro, ''];
+  c.campos.forEach(([k, v]) => out.push(`${k}: ${v}`));
+  c.filas.forEach(([t, s, tx]) => { out.push('', t.toUpperCase() + (s ? ' ' + s : ''), tx.trim() || '[Pendiente]'); });
+  out.push('', 'Firmas de autorización');
+  c.firmas.forEach(([k, v]) => out.push(`${k}${v ? ': ' + v : ''}`));
+  return out.join('\n');
+}
+function textHTML(text) {
+  if (!text || !text.trim()) return '<p class="ph">Pendiente de redactar</p>';
+  return text.split('\n').map(l => {
+    if (!l.trim()) return '<div class="sp"></div>';
+    let s = h(l);
+    s = s.replace(LABEL_RE, (m, a) => `<b>${a}:</b> `);
+    s = s.replace(MARK_RE, m => `<mark>${m}</mark>`);
+    return `<p>${s}</p>`;
+  }).join('');
+}
+function sheetHTML(n) {
+  const c = composeNote(n);
+  return `<article class="sheet" aria-label="Vista previa del formato">
+    <h2>${h(c.titulo)}</h2><p class="centro">${h(c.centro)}</p>
+    <ul class="campos">${c.campos.map(([k, v]) => `<li><b>${h(k)}:</b> ${h(v)}</li>`).join('')}</ul>
+    <table><thead><tr><th>Sección</th><th>Contenido</th></tr></thead><tbody>
+      ${c.filas.map(([t, s, tx]) => `<tr><td><b>${h(t)}</b>${s ? `<i>${h(s)}</i>` : ''}</td><td>${textHTML(tx)}</td></tr>`).join('')}
+    </tbody></table>
+    <h3>Firmas de autorización</h3>
+    <div class="firmas">${c.firmas.map(([k, v]) => `<div><b>${h(k)}</b>${h(v)}</div>`).join('')}</div>
+  </article>`;
+}
+
+/* ---------- IA ---------- */
+const SYSTEM_PROMPT = `Eres un asistente de redacción para un psicólogo clínico en formación en México. Conviertes sus apuntes informales de una sesión en las secciones de la nota de supervisión del Centro de Atención Psicológica y Nutricia (CAPSyN).
+
+Reglas:
+1. Escribe en español de México, en tercera persona, con tono clínico, claro y respetuoso. No hagas diagnósticos.
+2. No inventes hechos, nombres, cifras ni observaciones clínicas. Usa solo lo que aparece en los apuntes y en las observaciones confirmadas. Las observaciones confirmadas puedes redactarlas con seguridad.
+3. En la narración alterna turnos con las etiquetas "Psicólogo (a):" y "Usuaria:" (o "Usuario:" si el género indicado es masculino). Si una frase aparece en las frases textuales, cópiala sin cambios. Todo turno que reconstruyas a partir de los apuntes debe terminar con " [parafraseado]". Nunca presentes como literal algo que no lo es.
+4. Cuando propongas algo que el psicólogo no dijo (estado de ánimo, actitud, cierre, dudas o reacciones), termina esa frase con " [confirmar]".
+5. "dudas": de 2 a 4 viñetas de seguimiento clínico basadas en lo hablado. Cada una empieza con "• " y con un verbo en infinitivo, separadas por saltos de línea.
+6. Reacciones del psicólogo: redacta una breve para cada campo (emocional, cognitiva, física). Si no hay datos, propón una redacción prudente y márcala con [confirmar].
+7. Los textos entre corchetes como [PERSONA_1] son nombres protegidos. Consérvalos exactamente como están.
+8. Responde SOLO con un objeto JSON válido, sin texto adicional ni bloques de código, con estas claves de tipo string: descripcion, narracion, dudas, reaccion_emocional, reaccion_cognitiva, reaccion_fisica.`;
+
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function fuzzy(name) {
+  const V = {a: 'aáà', e: 'eéè', i: 'iíì', o: 'oóò', u: 'uúùü', n: 'nñ'};
+  return Array.from(name).map(ch => {
+    const b = ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    return V[b] ? `[${V[b]}${V[b].toUpperCase()}]` : escRe(ch);
+  }).join('');
+}
+function makeAliaser(names) {
+  const list = String(names || '').split(/[,;\n]/).map(s => s.trim()).filter(s => s.length > 1).sort((a, b) => b.length - a.length);
+  const map = list.map((n, i) => ({n, re: new RegExp(fuzzy(n), 'gi'), t: `[PERSONA_${i + 1}]`}));
+  return {
+    count: map.length,
+    hide(s) { let o = String(s || ''); map.forEach(m => { o = o.replace(m.re, m.t); }); return o; },
+    show(s) { let o = String(s || ''); map.forEach(m => { o = o.split(m.t).join(m.n); }); return o; }
+  };
+}
+function buildUserPrompt(n, alias) {
+  const o = n.obs;
+  return [
+    `Género de la persona atendida: ${n.genero === 'F' ? 'femenino (usuaria)' : 'masculino (usuario)'}`,
+    `Número de sesión: ${n.sesion}`,
+    'Observaciones confirmadas por el psicólogo:',
+    `- Puntualidad: ${o.puntual ? 'acudió puntual' : 'no indicada'}`,
+    `- Acompañantes: ${alias.hide(o.acompanantes) || 'no indicados'}`,
+    `- Apariencia: ${alias.hide(o.apariencia) || 'no indicada'}`,
+    `- Estado de ánimo: ${o.animo || 'no indicado'}`,
+    '', 'Apuntes del psicólogo:', alias.hide(n.narrativa.trim()),
+    '', 'Frases textuales (copiar sin cambios):', alias.hide(n.frases.trim()) || '(ninguna)'
+  ].join('\n');
+}
+function parseJSON(text) {
+  let t = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  try { return JSON.parse(t); } catch (e) { /* intenta extraer */ }
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+  throw new Error('La IA respondió en un formato que no pude leer. Intenta de nuevo.');
+}
+async function httpError(r) {
+  let msg = '';
+  try { const d = await r.json(); msg = (d.error && (d.error.message || d.error)) || ''; } catch (e) { /* sin cuerpo */ }
+  if (r.status === 400 && /api key/i.test(msg)) return 'La API key no es válida. Revísala en Ajustes.';
+  if (r.status === 401 || r.status === 403) return 'La API key fue rechazada. Revísala en Ajustes.';
+  if (r.status === 404) return 'El modelo indicado no existe. Cámbialo en Ajustes.';
+  if (r.status === 429) return 'Se alcanzó el límite de uso. Espera un minuto e intenta de nuevo.';
+  return `El servicio respondió con error ${r.status}. ${typeof msg === 'string' ? msg.slice(0, 160) : ''}`;
+}
+async function callGemini(user) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent`, {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey},
+    body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM_PROMPT}]}, contents: [{role: 'user', parts: [{text: user}]}], generationConfig: {temperature: 0.4, responseMimeType: 'application/json'}})
+  });
+  if (!r.ok) throw new Error(await httpError(r));
+  const d = await r.json();
+  return d.candidates && d.candidates[0] && d.candidates[0].content.parts.map(p => p.text || '').join('');
+}
+async function callClaude(user) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'content-type': 'application/json', 'x-api-key': settings.claudeKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'},
+    body: JSON.stringify({model: settings.claudeModel, max_tokens: 3500, system: SYSTEM_PROMPT, messages: [{role: 'user', content: user}]})
+  });
+  if (!r.ok) throw new Error(await httpError(r));
+  const d = await r.json();
+  return d.content && d.content.filter(b => b.type === 'text').map(b => b.text).join('');
+}
+function localDraft(n) {
+  const o = n.obs, fem = n.genero === 'F';
+  const d = [`${fem ? 'La usuaria acudió' : 'El usuario acudió'}${o.puntual ? ' puntualmente' : ''} a su sesión número ${n.sesion}${o.acompanantes ? `, ${fem ? 'acompañada' : 'acompañado'} de ${o.acompanantes}` : ''}.`];
+  if (o.apariencia) d.push(`Se presentó con apariencia ${o.apariencia}.`);
+  if (o.animo) d.push(`Su estado de ánimo fue predominantemente ${o.animo}.`);
+  d.push('Describe aquí su actitud durante la sesión. [confirmar]');
+  const fr = n.frases.trim();
+  return {
+    descripcion: d.join(' '),
+    narracion: `${n.narrativa.trim()} [parafraseado]${fr ? '\n\n' + fr : ''}\n\n[confirmar] Reescribe el resumen como turnos de diálogo.`,
+    dudas: '• [confirmar] Escribe aquí los puntos de seguimiento.',
+    reE: '[confirmar] Escribe tu reacción emocional.', reC: '[confirmar] Escribe tu análisis clínico.', reF: '[confirmar] Describe tu lenguaje corporal y tono de voz.'
+  };
+}
+async function draftFor(n) {
+  const p = settings.provider;
+  if (p === 'demo') { await sleep(1300); return n.demo ? Object.assign({}, n.demo) : localDraft(n); }
+  if (p === 'local') return localDraft(n);
+  const key = p === 'gemini' ? settings.geminiKey : settings.claudeKey;
+  if (!key.trim()) throw new Error(`Falta la API key de ${PROVIDERS[p]}. Agrégala en Ajustes.`);
+  const alias = makeAliaser(settings.ocultar ? [n.ocultar, n.paciente].filter(Boolean).join(',') : '');
+  const text = p === 'gemini' ? await callGemini(buildUserPrompt(n, alias)) : await callClaude(buildUserPrompt(n, alias));
+  const j = parseJSON(text), g = k => alias.show(String(j[k] || '').trim());
+  return {descripcion: g('descripcion'), narracion: g('narracion'), dudas: g('dudas'), reE: g('reaccion_emocional'), reC: g('reaccion_cognitiva'), reF: g('reaccion_fisica')};
+}
+
+/* ---------- Word (.docx) sin dependencias ---------- */
+// <docx>
+const CRC_T = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(buf) { let c = -1; for (let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function makeZip(files, mime) {
+  const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+  const now = new Date();
+  const dt = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dd = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data), size = data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type: mime});
+}
+const X = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const wRun = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ''}${o.hl ? '<w:highlight w:val="yellow"/>' : ''}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+function wRuns(text, o = {}) {
+  // Separa las marcas [parafraseado] / [confirmar] para resaltarlas en amarillo
+  const parts = String(text).split(/(\[(?:parafraseado|confirmar)\])/gi);
+  return parts.filter(p => p !== '').map(p => wRun(p, /^\[(parafraseado|confirmar)\]$/i.test(p) ? {...o, hl: true} : o)).join('');
+}
+const wPara = (runs, o = {}) => `<w:p><w:pPr>${o.keep ? '<w:keepNext/>' : ''}${o.top ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="000000"/></w:pBdr>' : ''}<w:spacing w:before="${o.before || 0}" w:after="${o.after ?? 60}"/>${o.jc ? `<w:jc w:val="${o.jc}"/>` : ''}</w:pPr>${runs}</w:p>`;
+function wLines(text) {
+  const lines = String(text || '').trim() ? String(text).split('\n') : ['[Pendiente]'];
+  return lines.map(l => {
+    if (!l.trim()) return wPara('', {after: 40});
+    const m = l.match(LABEL_RE);
+    if (m) return wPara(wRun(m[1] + ': ', {b: true}) + wRuns(l.slice(m[0].length)));
+    return wPara(wRuns(l));
+  }).join('');
+}
+function wCell(w, inner, fill) { return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}</w:tcPr>${inner}</w:tc>`; }
+function buildDocxBlob(n) {
+  const c = composeNote(n), W1 = 2700, W2 = 7272;
+  const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="8FA0A2"/>`).join('');
+  const head = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${wCell(W1, wPara(wRun('Sección', {b: true}), {after: 0}), 'E8EFEF')}${wCell(W2, wPara(wRun('Contenido', {b: true}), {after: 0}), 'E8EFEF')}</w:tr>`;
+  const rows = c.filas.map(([t, s, tx]) => `<w:tr>${wCell(W1, wPara(wRun(t, {b: true}), {after: 40}) + (s ? wPara(wRun(s, {i: true, sz: 18, color: '4A5558'}), {after: 0}) : ''))}${wCell(W2, wLines(tx))}</w:tr>`).join('');
+  const table = `<w:tbl><w:tblPr><w:tblW w:w="${W1 + W2}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${W1}"/><w:gridCol w:w="${W2}"/></w:tblGrid>${head}${rows}</w:tbl>`;
+  const SW = Math.floor((W1 + W2) / 3);
+  const sig = `<w:tbl><w:tblPr><w:tblW w:w="${SW * 3}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="110" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${SW}"/><w:gridCol w:w="${SW}"/><w:gridCol w:w="${SW}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${
+    c.firmas.map(([k, v]) => wCell(SW, wPara('', {after: 700}) + wPara(wRun(k, {b: true, sz: 18}), {top: true, after: 20}) + wPara(wRun(v || ' ', {sz: 18}), {after: 0}))).join('')}</w:tr></w:tbl>`;
+  const body = wPara(wRun(c.titulo, {b: true, sz: 28}), {jc: 'center', after: 40}) + wPara(wRun(c.centro, {sz: 22}), {jc: 'center', after: 200}) +
+    c.campos.map(([k, v]) => wPara(wRun(k + ': ', {b: true}) + wRun(v), {after: 30})).join('') + wPara('', {after: 120}) +
+    table + wPara(wRun('Firmas de autorización', {b: true}), {before: 280, after: 40, keep: true}) + sig + wPara('', {after: 0}) +
+    '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const files = [
+    {name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+    {name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name: 'word/_rels/document.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name: 'word/styles.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="es-MX"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`},
+    {name: 'word/document.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}</w:body></w:document>`}
+  ];
+  return makeZip(files, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+// </docx>
+
+function download(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const docName = n => `Nota supervision S${n.sesion} ${n.fecha || ''}.docx`.replace(/[^\p{L}\p{N} ._-]/gu, '');
+
+/* ---------- sesión y fecha sin conflictos ---------- */
+const same = (a, b) => !!String(a || '').trim() && String(a).trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const addDays = (iso, d) => { const x = new Date(iso + 'T12:00:00'); x.setDate(x.getDate() + d); return isoDate(x); };
+const fechaMini = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', {day: 'numeric', month: 'short'}).replace(/\./g, '') : '';
+const diaCorto = iso => { const w = new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', {weekday: 'short'}).replace(/\./g, ''); return w.charAt(0).toUpperCase() + w.slice(1); };
+const othersOf = n => notes.filter(x => x !== n && same(x.paciente, n.paciente));
+function patientNames(excl) { return [...new Set(notes.filter(x => x !== excl).map(x => String(x.paciente || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')); }
+function suggest(name, excl) {
+  const prev = notes.filter(x => x !== excl && same(x.paciente, name));
+  if (!prev.length) return {sesion: 1, fecha: lastSaturday()};
+  const maxS = Math.max(0, ...prev.map(x => +x.sesion || 0));
+  const maxF = prev.map(x => x.fecha || '').filter(Boolean).sort().pop();
+  return {sesion: maxS + 1, fecha: maxF ? addDays(maxF, 7) : lastSaturday()};
+}
+function applyPatient(n, name) {
+  const prev = notes.filter(x => x !== n && same(x.paciente, name));
+  n.paciente = (prev[0] ? prev[0].paciente : String(name)).trim();
+  if (!prev.length) return null;
+  const last = prev.slice().sort((a, b) => (+b.sesion || 0) - (+a.sesion || 0))[0];
+  Object.assign(n, {expediente: last.expediente, fechaInicio: last.fechaInicio, genero: last.genero, ocultar: last.ocultar});
+  const sg = suggest(n.paciente, n); n.sesion = sg.sesion; n.fecha = sg.fecha;
+  touch(n); return sg;
+}
+function dropEmpty() { if (cur && isEmptyNote(cur)) { notes = notes.filter(x => x !== cur); persist(); cur = null; } }
+function conflictsOf(n) {
+  const out = [], name = String(n.paciente || '').trim();
+  if (!name) return out;
+  const others = othersOf(n), s = +n.sesion || 0, sg = suggest(name, n);
+  if (s < 1) out.push({hard: true, msg: 'Elige el número de sesión.'});
+  const dupS = s >= 1 && others.find(x => (+x.sesion || 0) === s);
+  if (dupS) out.push({hard: true, msg: `La sesión ${s} de ${name} ya existe (${fechaMini(dupS.fecha) || 'sin fecha'}).`, fix: {label: `Usar sesión ${sg.sesion}`, set: {sesion: sg.sesion}}});
+  if (!n.fecha) out.push({hard: true, msg: 'Elige la fecha de la sesión.'});
+  const dupF = n.fecha && others.find(x => x.fecha === n.fecha);
+  if (dupF) out.push({hard: true, msg: `Ya hay una nota de ${name} del ${fechaMini(n.fecha)} (sesión ${dupF.sesion}).`, fix: {label: `Usar ${fechaMini(sg.fecha)}`, set: {fecha: sg.fecha}}});
+  const bad = n.fecha && s >= 1 && !dupS && !dupF && others.find(x => x.fecha && (+x.sesion || 0) > 0 && ((+x.sesion < s && x.fecha > n.fecha) || (+x.sesion > s && x.fecha < n.fecha)));
+  if (bad) out.push({hard: true, msg: `El orden no cuadra: la sesión ${bad.sesion} es del ${fechaMini(bad.fecha)}.`});
+  if (n.fecha) {
+    const d = new Date(n.fecha + 'T12:00:00');
+    if (d.getDay() !== 6) out.push({info: true, msg: `Esa fecha cae en ${d.toLocaleDateString('es-MX', {weekday: 'long'})}, no en sábado.`});
+    if (n.fecha > isoDate(new Date())) out.push({info: true, msg: 'Esa fecha todavía no llega.'});
+  }
+  return out;
+}
+function pacField(n) {
+  const pats = patientNames(n), cp = String(n.paciente || '').trim();
+  const txt = `<div class="field"><label for="f-paciente">Nombre en el formato</label><input type="text" id="f-paciente" data-f="paciente" value="${h(n.paciente)}" placeholder="Sra. M. R." autocomplete="off"></div>`;
+  if (!pats.length) return txt;
+  const showText = ui.newPac || (cp && !pats.includes(cp)), val = showText ? '__new' : cp;
+  return `<div class="field"><label for="f-pacsel">Paciente</label><select id="f-pacsel">${val ? '' : '<option value="" selected disabled>Elige paciente…</option>'}${pats.map(p => `<option value="${h(p)}"${p === val ? ' selected' : ''}>${h(p)}</option>`).join('')}<option value="__new"${val === '__new' ? ' selected' : ''}>Paciente nuevo…</option></select></div>${showText ? txt : ''}`;
+}
+function refreshCtl() {
+  const n = cur, sel = $('#f-sesion'); if (!n || !sel) return;
+  const name = String(n.paciente || '').trim(), others = name ? othersOf(n) : [];
+  const used = new Map(others.map(x => [+x.sesion || 0, x]));
+  const sg = suggest(name, n), nxt = name ? sg.sesion : 1, cs = +n.sesion || 0, top = Math.max(nxt + 2, cs, 12);
+  let opts = cs >= 1 ? '' : '<option value="" selected disabled>Elige…</option>';
+  for (let i = 1; i <= top; i++) {
+    const u = used.get(i);
+    opts += `<option value="${i}"${i === cs ? ' selected' : ''}>${i}${u ? ` · ya registrada (${h(fechaMini(u.fecha) || 's/f')})` : (name && i === nxt ? ' · siguiente' : '')}</option>`;
+  }
+  sel.innerHTML = opts;
+  const fi = $('#f-fecha'); if (fi.value !== (n.fecha || '')) fi.value = n.fecha || '';
+  $('#sesHelp').textContent = !name ? 'Elige primero al paciente.' : others.length ? `Última registrada: sesión ${Math.max(...others.map(x => +x.sesion || 0))}.` : 'Primera sesión de este paciente.';
+  $('#diaHelp').textContent = n.fecha ? new Date(n.fecha + 'T12:00:00').toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) : '';
+  const usedF = new Set(others.map(x => x.fecha)), list = [];
+  if (name) list.push(sg.fecha);
+  for (let i = 0; i < 5; i++) list.push(addDays(lastSaturday(), -7 * i));
+  const dates = [...new Set(list)].sort().reverse();
+  $('#dchips').innerHTML = dates.map(d => {
+    const isSug = name && d === sg.fecha, u = usedF.has(d);
+    return `<button type="button" class="dchip${isSug ? ' sug' : ''}${u ? ' used' : ''}" data-dchip="${d}" aria-pressed="${d === n.fecha}"${u ? ' disabled title="Ya hay una nota de este paciente en esa fecha"' : ''}>${diaCorto(d)} ${fechaMini(d)}${isSug ? ' · siguiente' : ''}</button>`;
+  }).join('');
+  ui.cs = conflictsOf(n);
+  $('#conf').innerHTML = ui.cs.map((c, i) => `<div class="alert${c.info ? ' info' : ''}"><span>${h(c.msg)}</span>${c.fix ? `<button class="btn sm" type="button" data-fix="${i}">${h(c.fix.label)}</button>` : ''}</div>`).join('')
+    || (name && n.fecha && cs >= 1 ? `<div class="alert ok"><span>Sesión ${cs} del ${h(fechaMini(n.fecha))}: no choca con las demás notas.</span></div>` : '');
+}
+
+/* ---------- vistas ---------- */
+const view = () => $('#view');
+function setNav(r) { $$('[data-nav]').forEach(a => { if (a.dataset.nav === (r === 'editor' ? 'notas' : r)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+function go(r) { if (location.hash === '#' + r) route(); else location.hash = r; }
+
+function renderNotas() {
+  const q = ui.q.trim().toLowerCase();
+  const counts = {todas: notes.length, borrador: notes.filter(n => n.estado === 'borrador').length, lista: notes.filter(n => n.estado === 'lista').length};
+  const list = notes.filter(n => (ui.filter === 'todas' || n.estado === ui.filter) && (!q || `${n.paciente} ${n.expediente} ${n.narrativa}`.toLowerCase().includes(q)));
+  const groups = {};
+  list.forEach(n => { (groups[n.paciente || 'Sin nombre'] ||= []).push(n); });
+  const latest = g => groups[g].reduce((m, x) => ((x.fecha || '') > m ? x.fecha : m), '');
+  const order = Object.keys(groups).sort((a, b) => (latest(b) > latest(a) ? 1 : latest(b) < latest(a) ? -1 : a.localeCompare(b)));
+  const hasEj = notes.some(n => n.ejemplo);
+  const excerpt = n => { const t = (n.secciones.descripcion || n.narrativa || '').replace(MARK_RE, '').replace(/\s+/g, ' ').trim(); return t ? t.slice(0, 120) : 'Sin contenido todavía'; };
+  view().innerHTML = `
+    <div class="head-row"><div><span class="eyebrow">Supervisión semanal</span><h1 class="page-title">Notas de supervisión</h1>
+      <p class="lede">Escribe tus apuntes como te salgan, deja que la IA los acomode en el formato y revisa antes de firmar.</p></div></div>
+    ${hasEj ? `<div class="banner"><span>Estas notas son ejemplos con datos inventados. Quítalas cuando quieras empezar con las tuyas.</span><button class="btn sm" data-act="rm-ej" type="button">Quitar ejemplos</button></div>` : ''}
+    <div class="tools">
+      <div class="chips" role="group" aria-label="Filtrar por estado">
+        ${[['todas', 'Todas'], ['borrador', 'Borradores'], ['lista', 'Listas para firma']].map(([k, l]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${ui.filter === k}">${l}<i>${counts[k]}</i></button>`).join('')}
+      </div>
+      <div class="search"><input type="search" id="q" placeholder="Buscar paciente o expediente" value="${h(ui.q)}" aria-label="Buscar notas"></div>
+    </div>
+    ${order.length ? order.map(g => {
+      const items = groups[g].sort((a, b) => (b.sesion - a.sesion) || ((b.fecha || '') > (a.fecha || '') ? 1 : -1));
+      return `<section class="group"><div class="group-head"><h2>${h(g)}</h2><span>${h(items[0].expediente || 'Sin expediente')} · ${items.length} ${items.length === 1 ? 'nota' : 'notas'}</span>${g === 'Sin nombre' ? '' : `<button class="btn sm" type="button" data-newfor="${h(g)}">Nueva sesión</button>`}</div>
+        ${items.map(n => { const p = pend(n), cf = conflictsOf(n).filter(c => c.hard).length; return `<button class="row" type="button" data-open="${n.id}">
+          <span class="row-s">S${h(n.sesion)}</span>
+          <span class="row-main"><b>${h(fechaCorta(n.fecha))}</b><span>${h(excerpt(n))}</span></span>
+          <span class="row-meta">${n.ejemplo ? '<span class="tag">Ejemplo</span>' : ''}${p ? `<span class="tag pend">${p} por confirmar</span>` : ''}${cf ? '<span class="tag bad">Revisar sesión o fecha</span>' : ''}<span class="pill ${n.estado}">${n.estado === 'lista' ? 'Lista para firma' : 'Borrador'}</span></span></button>`; }).join('')}
+      </section>`;
+    }).join('') : `<div class="empty">${notes.length ? 'Ninguna nota coincide con tu búsqueda.' : 'Todavía no hay notas. Crea la primera con «Nueva nota».'}</div>`}`;
+}
+
+function editorHTML(n) {
+  const o = n.obs;
+  return `<div class="ed">
+  <header class="ed-head">
+    <div class="ed-title"><span class="eyebrow">Nota de supervisión</span><h1 id="edTitle"></h1></div>
+    <div class="act"><button class="btn ghost sm" type="button" data-go="notas">${ICON.back}Notas</button>
+      <div class="seg" role="group" aria-label="Estado de la nota"><button type="button" data-estado="borrador" aria-pressed="${n.estado === 'borrador'}">Borrador</button><button type="button" data-estado="lista" aria-pressed="${n.estado === 'lista'}">Lista para firma</button></div></div>
+  </header>
+  <div class="seg view-seg" role="group" aria-label="Vista"><button type="button" data-pane="form" aria-pressed="${ui.pane === 'form'}">Editar</button><button type="button" data-pane="sheet" aria-pressed="${ui.pane === 'sheet'}">Hoja</button></div>
+  <div class="ed-grid" id="edGrid" data-pane="${ui.pane}">
+  <div class="ed-form">
+    <section class="card"><h2><span class="n">1</span>Datos de la sesión</h2>
+      <div class="grid">
+        ${pacField(n)}
+        <div class="field"><label for="f-genero">Usuario (a)</label><select id="f-genero" data-f="genero"><option value="F"${n.genero === 'F' ? ' selected' : ''}>Usuaria</option><option value="M"${n.genero === 'M' ? ' selected' : ''}>Usuario</option></select></div>
+        <div class="field"><label for="f-expediente">Número de expediente</label><input type="text" id="f-expediente" data-f="expediente" value="${h(n.expediente)}" placeholder="CAP-0000"></div>
+        <div class="field"><label for="f-fechaInicio">Fecha de inicio del expediente</label><input type="date" id="f-fechaInicio" data-f="fechaInicio" value="${h(n.fechaInicio)}"></div>
+        <div class="when">
+          <div class="when-grid">
+            <div class="field"><label for="f-sesion">Número de sesión</label><select id="f-sesion" data-f="sesion"></select><span class="help" id="sesHelp"></span></div>
+            <div class="field"><label for="f-fecha">Fecha de la sesión</label><input type="date" id="f-fecha" data-f="fecha" value="${h(n.fecha)}"><span class="help" id="diaHelp"></span></div>
+          </div>
+          <div class="field"><span class="lab">Elegir fecha rápido</span><div class="dchips" id="dchips" role="group" aria-label="Fechas sugeridas"></div></div>
+          <div class="confs" id="conf" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="help">Psicólogo (a) tratante: <b>${h(settings.psicologo || 'sin nombre')}</b>${settings.psicologo ? '' : ' · agrégalo en <a href="#ajustes">Ajustes</a>'}</p>
+    </section>
+    <section class="card"><h2><span class="n">2</span>Tus apuntes</h2>
+      <div class="field"><div class="act"><label for="f-narrativa" class="lab">Cuenta la sesión como se la contarías a un colega</label>
+        <button class="btn sm dictate" type="button" id="btnDictate" title="Usa el dictado del navegador; en algunos navegadores el audio se procesa en un servicio externo">${ICON.mic}Dictar</button></div>
+        <textarea id="f-narrativa" data-f="narrativa" rows="9" placeholder="Llegó puntual con su mamá. Empezó contando que... Le recomendé que...">${h(n.narrativa)}</textarea></div>
+      <div class="field"><label for="f-frases">Frases textuales que sí recuerdas <small>(opcional, una por línea)</small></label>
+        <textarea id="f-frases" data-f="frases" rows="4" placeholder="Usuaria: Mi prioridad es mi hijo.">${h(n.frases)}</textarea>
+        <span class="help">La IA copia estas frases sin cambios. El resto lo marca como [parafraseado] para que no pase por literal.</span></div>
+      <details class="obs"${(o.acompanantes || o.apariencia || o.animo) ? ' open' : ''}><summary>Lo que observaste en la sesión</summary>
+        <div class="grid">
+          <label class="check"><input type="checkbox" id="o-puntual" data-o="puntual"${o.puntual ? ' checked' : ''}>Acudió puntual</label>
+          <div class="field"><label for="o-acompanantes">Acompañada de</label><input type="text" id="o-acompanantes" data-o="acompanantes" value="${h(o.acompanantes)}" placeholder="su madre y su hijo"></div>
+          <div class="field"><label for="o-apariencia">Apariencia</label><input type="text" id="o-apariencia" data-o="apariencia" value="${h(o.apariencia)}" placeholder="adecuada, aseada y arreglada"></div>
+          <div class="field"><label for="o-animo">Estado de ánimo</label><select id="o-animo" data-o="animo">${['', 'eutímico', 'ansioso', 'triste', 'irritable', 'apático', 'eufórico'].map(v => `<option value="${v}"${o.animo === v ? ' selected' : ''}>${v || 'No lo observé'}</option>`).join('')}</select></div>
+        </div>
+        <p class="help" style="padding-bottom:14px">Lo que dejes vacío no se inventa.</p></details>
+      <div class="field"><label for="f-ocultar">Nombres que no deben salir de este dispositivo</label>
+        <input type="text" id="f-ocultar" data-f="ocultar" value="${h(n.ocultar)}" placeholder="Mariana, Mateo">
+        <span class="help">Se cambian por claves antes de enviar a la IA y se restauran al recibir la respuesta. El nombre del formato también se oculta.</span></div>
+      <div class="act"><button class="btn primary" type="button" id="btnGen">${ICON.spark}<span>Redactar con IA</span></button>
+        <span class="mode">${h(PROVIDERS[settings.provider])} · <a href="#ajustes">cambiar</a></span></div>
+      <div id="genMsg"></div>
+    </section>
+    <section class="card"><h2><span class="n">3</span>Revisa y ajusta</h2>
+      <div id="pendbar"></div>
+      <div class="sec"><label class="lab" for="s-descripcion">Descripción del usuario (a) <small>· apariencia, actitud y emociones</small></label><textarea class="sec-input" id="s-descripcion" data-s="descripcion" placeholder="Aquí aparecerá la descripción redactada.">${h(n.secciones.descripcion)}</textarea></div>
+      <div class="sec"><label class="lab" for="s-narracion">Narración de la sesión <small>· textual, usuario y psicólogo</small></label><textarea class="sec-input" id="s-narracion" data-s="narracion" placeholder="Aquí aparecerá la narración con los turnos de diálogo.">${h(n.secciones.narracion)}</textarea></div>
+      <div class="sec"><label class="lab" for="s-dudas">Dudas o inquietudes surgidas de la sesión</label><textarea class="sec-input" id="s-dudas" data-s="dudas" placeholder="• Dar seguimiento a...">${h(n.secciones.dudas)}</textarea></div>
+      <div class="sec"><label class="lab" for="s-reE">Reacciones emocionales del psicólogo (a)</label><textarea class="sec-input" id="s-reE" data-s="reE">${h(n.secciones.reE)}</textarea></div>
+      <div class="sec"><label class="lab" for="s-reC">Reacciones cognitivas</label><textarea class="sec-input" id="s-reC" data-s="reC">${h(n.secciones.reC)}</textarea></div>
+      <div class="sec"><label class="lab" for="s-reF">Reacciones físicas</label><textarea class="sec-input" id="s-reF" data-s="reF">${h(n.secciones.reF)}</textarea></div>
+      <div class="act"><button class="btn sm ghost" type="button" id="btnDel">Eliminar nota</button></div>
+    </section>
+  </div>
+  <div class="sheet-col">
+    <div class="sheet-bar"><span class="eyebrow grow">Vista previa del formato</span>
+      <button class="btn sm" type="button" id="btnCopy">${ICON.copy}Copiar</button>
+      <button class="btn sm" type="button" id="btnPrint">${ICON.print}Imprimir</button>
+      <button class="btn sm primary" type="button" id="btnDocx">${ICON.word}Descargar Word</button></div>
+    <div class="paper-wrap"><div id="sheet"></div></div>
+  </div>
+  </div></div>`;
+}
+
+function autosize(el) { el.style.height = 'auto'; el.style.height = Math.min(Math.max(el.scrollHeight + 2, 96), 460) + 'px'; }
+const sizeNarr = t => { t.style.height = 'auto'; t.style.height = Math.min(Math.max(t.scrollHeight + 2, 190), 340) + 'px'; };
+function sizeAll() { $$('.sec-input').forEach(autosize); const t = $('#f-narrativa'); if (t) sizeNarr(t); }
+function refreshEditor() {
+  if (!cur) return;
+  const n = cur;
+  $('#edTitle').textContent = `Sesión ${n.sesion || '?'}${n.paciente ? ' · ' + n.paciente : ''}`;
+  $('#sheet').innerHTML = sheetHTML(n);
+  const p = pend(n), has = Object.values(n.secciones).some(v => v.trim());
+  $('#pendbar').innerHTML = !has ? '' : p
+    ? `<div class="pendbar"><span>${p} ${p === 1 ? 'fragmento por confirmar' : 'fragmentos por confirmar'}. Reescribe o borra cada marca al revisarla.</span><button class="btn" type="button" id="btnNext">Revisar siguiente</button></div>`
+    : `<div class="pendbar ok"><span>No quedan marcas pendientes.</span></div>`;
+  $$('[data-estado]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.estado === n.estado)));
+  refreshCtl();
+}
+function renderEditor() {
+  const n = cur; view().innerHTML = editorHTML(n);
+  refreshEditor(); sizeAll();
+  const msg = $('#genMsg');
+  if (!n.generado && !Object.values(n.secciones).some(v => v.trim())) msg.innerHTML = `<div class="note">${ICON.info}<span>Cuando termines tus apuntes, pulsa «Redactar con IA». Todo queda editable.</span></div>`;
+  if (settings.provider === 'demo') msg.innerHTML = `<div class="note">${ICON.info}<span>Estás en modo demostración: el borrador es de ejemplo. Para redactar con tus apuntes, conecta una API key en <a href="#ajustes">Ajustes</a>.</span></div>`;
+}
+
+function renderAjustes() {
+  const s = settings;
+  view().innerHTML = `<div><span class="eyebrow">Configuración</span><h1 class="page-title">Ajustes</h1>
+    <p class="lede">Aquí se guardan tus datos fijos y la conexión con la IA. Nada sale de este dispositivo salvo lo que envías a redactar.</p></div>
+  <div class="settings">
+    <section class="card"><h2>Redacción con IA</h2>
+      <div class="radios" role="radiogroup" aria-label="Proveedor de IA">
+        ${[['demo', 'Demostración', 'Borrador de ejemplo, sin conexión ni costo.'], ['gemini', 'Gemini', 'Capa gratuita de Google AI Studio.'], ['claude', 'Claude', 'Pago por uso con la API de Anthropic.'], ['local', 'Plantilla sin IA', 'Acomoda tus datos y tú redactas.']].map(([k, t, d]) =>
+          `<label class="radio"><input type="radio" name="prov" value="${k}"${s.provider === k ? ' checked' : ''}><b>${t}</b><span>${d}</span></label>`).join('')}
+      </div>
+      <div id="provFields">${provFields()}</div>
+      <label class="check"><input type="checkbox" id="s-ocultar"${s.ocultar ? ' checked' : ''}>Ocultar nombres antes de enviar a la IA</label>
+      <div class="note">${ICON.info}<span>Solo se envían tus apuntes, las observaciones y las frases. El expediente, las fechas y tu nombre nunca se envían. Con la capa gratuita de Gemini, Google puede usar lo enviado para mejorar sus productos: no incluyas datos identificables.</span></div>
+    </section>
+    <section class="card"><h2>Datos del formato</h2>
+      <div class="grid">
+        <div class="field"><label for="s-psicologo">Psicólogo (a) tratante</label><input type="text" id="s-psicologo" data-s2="psicologo" value="${h(s.psicologo)}" placeholder="Tu nombre completo"></div>
+        <div class="field"><label for="s-asesor">Asesor terapéutico</label><input type="text" id="s-asesor" data-s2="asesor" value="${h(s.asesor)}"></div>
+        <div class="field"><label for="s-coord">Coordinación de Psicología</label><input type="text" id="s-coord" data-s2="coordinador" value="${h(s.coordinador)}"></div>
+        <div class="field"><label for="s-centro">Centro</label><input type="text" id="s-centro" data-s2="centro" value="${h(s.centro)}"></div>
+      </div>
+    </section>
+    <section class="card"><h2>Apariencia</h2>
+      <div class="seg" role="group" aria-label="Tema">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, l]) => `<button type="button" data-theme-set="${k}" aria-pressed="${s.theme === k}">${l}</button>`).join('')}</div>
+    </section>
+    <section class="card"><h2>Respaldo de tus notas</h2>
+      <p class="help">Las notas viven en este navegador. Si lo borras o cambias de teléfono se pierden, así que guarda un respaldo de vez en cuando. El respaldo no incluye tus API keys.</p>
+      <div class="btnrow"><button class="btn" type="button" id="btnBackup">Descargar respaldo</button>
+        <label class="btn" for="fileRestore" style="cursor:pointer">Restaurar respaldo</label><input type="file" id="fileRestore" accept="application/json" hidden>
+        <button class="btn warn" type="button" id="btnWipe">Borrar todas las notas</button></div>
+    </section>
+    <section class="card"><h2>Instalar en el teléfono</h2>
+      <ul class="hint-list"><li>Android (Chrome): menú ⋮ → «Instalar app» o «Agregar a la pantalla principal».</li><li>iPhone (Safari): botón Compartir → «Agregar a inicio».</li><li>Computadora (Chrome o Edge): ícono de instalar en la barra de direcciones.</li></ul>
+    </section>
+  </div>`;
+}
+function provFields() {
+  const s = settings;
+  if (s.provider === 'gemini') return `<div class="grid"><div class="field"><label for="s-gkey">API key de Gemini</label><input type="password" id="s-gkey" data-s2="geminiKey" value="${h(s.geminiKey)}" autocomplete="off" placeholder="AIza..."><span class="help">Gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Se guarda solo en este dispositivo.</span></div>
+    <div class="field"><label for="s-gmodel">Modelo</label><input type="text" id="s-gmodel" data-s2="geminiModel" value="${h(s.geminiModel)}"><span class="help">Si aparece error de modelo, cámbialo por uno vigente.</span></div></div>`;
+  if (s.provider === 'claude') return `<div class="grid"><div class="field"><label for="s-ckey">API key de Claude</label><input type="password" id="s-ckey" data-s2="claudeKey" value="${h(s.claudeKey)}" autocomplete="off" placeholder="sk-ant-..."><span class="help">Se crea en console.anthropic.com. Se cobra por uso y se guarda solo en este dispositivo.</span></div>
+    <div class="field"><label for="s-cmodel">Modelo</label><input type="text" id="s-cmodel" data-s2="claudeModel" value="${h(s.claudeModel)}"></div></div>`;
+  if (s.provider === 'demo') return '<p class="help">En este modo verás cómo queda una nota redactada, sin enviar nada a ningún servicio.</p>';
+  return '<p class="help">Sin IA: la app llena el formato con tus datos y deja marcas [confirmar] para que redactes tú cada sección.</p>';
+}
+
+/* ---------- acciones ---------- */
+function openNote(id) { cur = notes.find(n => n.id === id); ui.pane = 'form'; ui.armedGen = ui.armedDel = ui.armedExport = false; ui.newPac = false; go('editor'); }
+function newNote(name) {
+  dropEmpty();
+  const n = blankNote(); notes.unshift(n); cur = n; ui.pane = 'form'; ui.newPac = false;
+  const sg = name ? applyPatient(n, name) : null;
+  persist(); go('editor');
+  if (sg) setTimeout(() => toast(`Sesión ${sg.sesion} · ${fechaMini(sg.fecha)}. Cámbialas si no corresponden.`), 250);
+}
+function setBusy(b) {
+  ui.busy = b; const btn = $('#btnGen'); if (!btn) return;
+  btn.disabled = b; btn.innerHTML = b ? '<span class="spin"></span><span>Redactando…</span>' : `${ICON.spark}<span>${cur.generado ? 'Rehacer con IA' : 'Redactar con IA'}</span>`;
+  btn.classList.remove('warn');
+}
+async function generate() {
+  const n = cur, btn = $('#btnGen');
+  if (ui.busy) return;
+  if (!n.narrativa.trim()) { $('#genMsg').innerHTML = `<div class="note err">${ICON.info}<span>Escribe primero tus apuntes de la sesión.</span></div>`; return; }
+  const hasText = Object.values(n.secciones).some(v => v.trim());
+  if (hasText && !ui.armedGen) {
+    ui.armedGen = true; btn.classList.add('warn'); btn.querySelector('span').textContent = 'Reemplazar lo escrito';
+    setTimeout(() => { if (ui.armedGen && !ui.busy) { ui.armedGen = false; setBusy(false); } }, 4500); return;
+  }
+  ui.armedGen = false; setBusy(true); $('#genMsg').innerHTML = '';
+  try {
+    const d = await draftFor(n);
+    n.secciones = Object.assign(emptySecs(), d); n.generado = true; touch(n); persist();
+    $$('.sec-input').forEach(t => { t.value = n.secciones[t.dataset.s] || ''; });
+    sizeAll(); refreshEditor();
+    $('#genMsg').innerHTML = `<div class="note">${ICON.info}<span>Borrador listo. Revisa las marcas amarillas antes de exportar.</span></div>`;
+    const t = $('#s-descripcion'); if (t && window.matchMedia('(min-width:1120px)').matches) t.scrollIntoView({behavior: 'smooth', block: 'start'});
+  } catch (e) {
+    $('#genMsg').innerHTML = `<div class="note err">${ICON.info}<span>${h(e.message || 'No se pudo redactar.')}</span></div>`;
+  } finally { setBusy(false); }
+}
+function nextPending() {
+  if (ui.pane !== 'form') {
+    ui.pane = 'form'; $('#edGrid').dataset.pane = 'form';
+    $$('.view-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === 'form'))); sizeAll();
+  }
+  const tas = $$('.sec-input'), act = tas.indexOf(document.activeElement);
+  // desde el cursor actual hasta el final, luego desde el principio hasta el cursor
+  const order = tas.map((t, i) => ({t, from: i === act ? t.selectionEnd : 0}));
+  const seq = act >= 0 ? [...order.slice(act), ...order.slice(0, act), {t: tas[act], from: 0}] : order;
+  for (const {t, from} of seq) {
+    const re = new RegExp(MARK_RE.source, 'gi'); re.lastIndex = from; const m = re.exec(t.value);
+    if (m) { t.focus(); t.setSelectionRange(m.index, m.index + m[0].length); t.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
+  }
+  toast('No quedan marcas pendientes.');
+}
+async function copyText() {
+  const txt = noteToText(cur);
+  try { await navigator.clipboard.writeText(txt); toast('Nota copiada. Pégala en tu formato.'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Nota copiada. Pégala en tu formato.'); } catch (e2) { toast('No se pudo copiar. Selecciona el texto de la hoja.'); }
+    ta.remove();
+  }
+}
+function exportDocx() {
+  const p = pend(cur), cf = conflictsOf(cur).filter(c => c.hard).length, btn = $('#btnDocx');
+  if ((p || cf) && !ui.armedExport) {
+    ui.armedExport = true; btn.classList.add('warn'); btn.classList.remove('primary'); btn.lastChild.textContent = cf ? 'Revisa sesión o fecha · Descargar igual' : `${p} pendientes · Descargar igual`;
+    setTimeout(() => { ui.armedExport = false; if (btn.isConnected) { btn.classList.remove('warn'); btn.classList.add('primary'); btn.lastChild.textContent = 'Descargar Word'; } }, 5000); return;
+  }
+  ui.armedExport = false;
+  if (IS_PREVIEW) { toast('En esta vista previa la descarga está desactivada. En la app instalada se descarga el archivo .docx.'); return; }
+  download(docName(cur), buildDocxBlob(cur)); toast('Archivo Word descargado.');
+}
+let rec = null;
+function dictate() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = $('#btnDictate'), ta = $('#f-narrativa');
+  if (!SR) { toast('Este navegador no tiene dictado. Usa el micrófono del teclado del teléfono.'); return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = 'es-MX'; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + e.results[i][0].transcript.trim(); ta.dispatchEvent(new Event('input', {bubbles: true})); } };
+  rec.onend = () => { rec = null; btn.classList.remove('on'); btn.lastChild.textContent = 'Dictar'; };
+  rec.onerror = ev => { toast('No se pudo dictar (' + ev.error + ').'); };
+  try { rec.start(); btn.classList.add('on'); btn.lastChild.textContent = 'Detener'; } catch (e) { rec = null; }
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a, [data-open]'); if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.fix !== undefined && cur) { const c = ui.cs[+t.dataset.fix]; if (c && c.fix) { Object.assign(cur, c.fix.set); touch(cur); refreshEditor(); } return; }
+  if (t.dataset.dchip && cur) { cur.fecha = t.dataset.dchip; touch(cur); return refreshEditor(); }
+  if (t.dataset.newfor !== undefined) return newNote(t.dataset.newfor);
+  if (t.dataset.open) return openNote(t.dataset.open);
+  if (t.dataset.filter) { ui.filter = t.dataset.filter; return renderNotas(); }
+  if (t.dataset.act === 'rm-ej') { notes = notes.filter(n => !n.ejemplo); persist(); return renderNotas(); }
+  if (t.dataset.estado && cur) { cur.estado = t.dataset.estado; touch(cur); return refreshEditor(); }
+  if (t.dataset.pane && t.tagName === 'BUTTON') { ui.pane = t.dataset.pane; $('#edGrid').dataset.pane = ui.pane; $$('.view-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === ui.pane))); if (ui.pane === 'form') sizeAll(); return; }
+  if (t.dataset.themeSet) { settings.theme = t.dataset.themeSet; persistSettings(); applyTheme(); $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === settings.theme))); return; }
+  switch (t.id) {
+    case 'btnNew': case 'btnNewM': return newNote();
+    case 'btnGen': return generate();
+    case 'btnNext': return nextPending();
+    case 'btnCopy': return copyText();
+    case 'btnPrint': return IS_PREVIEW ? toast('Imprimir está desactivado en la vista previa. En la app abre el diálogo de impresión.') : window.print();
+    case 'btnDocx': return exportDocx();
+    case 'btnDictate': return dictate();
+    case 'btnDel':
+      if (!ui.armedDel) { ui.armedDel = true; t.textContent = 'Confirmar: eliminar esta nota'; t.classList.remove('ghost'); t.classList.add('warn'); setTimeout(() => { if (t.isConnected) { ui.armedDel = false; t.textContent = 'Eliminar nota'; t.classList.add('ghost'); t.classList.remove('warn'); } }, 4000); return; }
+      notes = notes.filter(n => n !== cur); persist(); cur = null; ui.armedDel = false; return go('notas');
+    case 'btnBackup':
+      if (IS_PREVIEW) return toast('La descarga está desactivada en la vista previa.');
+      return download(`Respaldo notas CAPSyN ${isoDate(new Date())}.json`, new Blob([JSON.stringify({version: 1, notes}, null, 1)], {type: 'application/json'}));
+    case 'btnWipe':
+      if (!ui.armedWipe) { ui.armedWipe = true; t.textContent = 'Confirmar: borrar todo'; setTimeout(() => { if (t.isConnected) { ui.armedWipe = false; t.textContent = 'Borrar todas las notas'; } }, 4000); return; }
+      notes = []; persist(); ui.armedWipe = false; toast('Notas borradas.'); return;
+    case 'btnInstall': if (deferred) { deferred.prompt(); deferred = null; t.hidden = true; } return;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { ui.q = t.value; const pos = t.selectionStart; renderNotas(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); return; }
+  if (t.dataset.s2) { settings[t.dataset.s2] = t.value; persistSettings(); return; }
+  if (!cur) return;
+  if (t.dataset.f) {
+    const k = t.dataset.f; cur[k] = k === 'sesion' ? (parseInt(t.value, 10) || 0) : t.value; touch(cur);
+    if (k === 'narrativa') sizeNarr(t);
+    refreshEditor();
+  } else if (t.dataset.o) {
+    cur.obs[t.dataset.o] = t.type === 'checkbox' ? t.checked : t.value; touch(cur);
+  } else if (t.dataset.s) {
+    cur.secciones[t.dataset.s] = t.value; touch(cur); autosize(t); refreshEditor();
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'prov') { settings.provider = t.value; persistSettings(); $('#provFields').innerHTML = provFields(); return; }
+  if (t.id === 's-ocultar') { settings.ocultar = t.checked; persistSettings(); return; }
+  if (t.id === 'f-pacsel' && cur) {
+    if (t.value === '__new') {
+      ui.newPac = true; Object.assign(cur, {paciente: '', expediente: '', fechaInicio: '', ocultar: '', sesion: 1, fecha: lastSaturday()}); touch(cur);
+      renderEditor(); const i = $('#f-paciente'); if (i) i.focus(); return;
+    }
+    ui.newPac = false; const sg = applyPatient(cur, t.value); renderEditor();
+    if (sg) toast(`Listo: sesión ${sg.sesion}, ${fechaMini(sg.fecha)}. Confirma que sea la correcta.`);
+    return;
+  }
+  if (t.id === 'f-paciente' && cur) {
+    const typed = t.value.trim();
+    if (typed && notes.some(x => x !== cur && same(x.paciente, typed))) {
+      ui.newPac = false; const sg = applyPatient(cur, typed); renderEditor();
+      if (sg) toast(`Ya existe ${cur.paciente}. Puse sesión ${sg.sesion}, ${fechaMini(sg.fecha)}.`);
+    }
+    return;
+  }
+  if (t.id === 'fileRestore' && t.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => { try { const d = JSON.parse(fr.result); if (!Array.isArray(d.notes)) throw 0; const ids = new Set(notes.map(n => n.id)); d.notes.forEach(n => { if (!ids.has(n.id)) notes.push(n); }); persist(); toast(`Respaldo restaurado (${d.notes.length} notas).`); } catch (er) { toast('El archivo no parece un respaldo válido.'); } };
+    fr.readAsText(t.files[0]);
+  }
+});
+
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; const b = $('#btnInstall'); if (b) b.hidden = false; });
+window.addEventListener('hashchange', route);
+
+function route() {
+  const r = (location.hash || '').replace('#', '') || 'notas';
+  if (r === 'notas') dropEmpty();
+  if (rec) { try { rec.stop(); } catch (e) { /* nada */ } }
+  if (r === 'editor') {
+    if (!cur && IS_PREVIEW) cur = notes.find(n => n.demo) || notes[0];
+    if (!cur) return go('notas');
+    renderEditor();
+  } else if (r === 'ajustes') renderAjustes();
+  else renderNotas();
+  setNav(r === 'editor' ? 'notas' : r); window.scrollTo(0, 0);
+}
+
+applyTheme();
+if (IS_PREVIEW && !location.hash) history.replaceState(null, '', '#editor');
+route();
+if ('serviceWorker' in navigator && !IS_PREVIEW && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+})();
+</script>
+</body>
+</html>
