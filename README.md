@@ -26,6 +26,8 @@ El repositorio es público, pero el código no contiene datos de pacientes ni ll
 2. En la app abre **Ajustes**, elige **Gemini** y pega la key.
 3. Escribe tu nombre en **Datos del formato**.
 
+Si Google responde que el modelo no existe, la app busca sola uno disponible para tu llave y lo cambia. También puedes verlos en **Ajustes → Buscar modelos disponibles**.
+
 También puedes usar Claude (de pago por uso) o la opción **Plantilla sin IA**.
 
 La key se guarda solo en este dispositivo. Como la app no tiene servidor, la key viaja desde tu navegador directo al proveedor. No la compartas ni uses la app en una computadora ajena.
